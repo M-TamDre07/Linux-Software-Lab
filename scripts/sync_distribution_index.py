@@ -151,8 +151,15 @@ def _build_public_index() -> dict[str, Any]:
     if source.get("schema_version") != 1 or source.get("product") != "Sorot":
         raise IndexSyncError("Sorot releases/index.json has an unsupported schema/product")
     entries = source.get("versions")
-    if not isinstance(entries, list) or not entries:
-        raise IndexSyncError("Sorot release index must contain a non-empty versions list")
+    if (
+        not isinstance(entries, list)
+        or len(entries) != 1
+        or not isinstance(entries[0], dict)
+        or entries[0].get("version") != "1.0.23"
+        or entries[0].get("channel") != "stable"
+        or entries[0].get("status") != "released"
+    ):
+        raise IndexSyncError("Only Sorot 1.0.23 Stable is approved for public distribution")
 
     version_refs: list[dict[str, str]] = []
     seen: set[str] = set()

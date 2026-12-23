@@ -18,14 +18,23 @@ class SorotDistributionIntegrationTests(unittest.TestCase):
         index = json.loads((RELEASES / "index.json").read_text(encoding="utf-8"))
         self.assertEqual(index["schema_version"], 1)
         self.assertEqual(index["product"], "Sorot")
-        self.assertTrue(index["versions"])
+        self.assertEqual(len(index["versions"]), 1, "Only one approved Sorot version may be public.")
+        self.assertEqual(index["versions"][0]["version"], "1.0.23")
         latest = index["versions"][-1]
         self.assertEqual(latest["version"], "1.0.23")
         self.assertEqual(latest["status"], "released")
         self.assertEqual(latest["channel"], "stable")
 
         indexed_versions = [item["version"] for item in index["versions"]]
-        self.assertEqual(len(indexed_versions), len(set(indexed_versions)))
+        self.assertEqual(indexed_versions, ["1.0.23"])
+        version_dirs = sorted(
+            path.name for path in RELEASES.iterdir()
+            if path.is_dir() and path.name[:1].isdigit()
+        )
+        self.assertEqual(version_dirs, ["1.0.23"], "Withdrawn version folders must not remain in the active tree.")
+        mirror_root = ROOT / "apps" / "software-center" / "lsl_center" / "data" / "manifests" / "sorot"
+        mirror_dirs = sorted(path.name for path in mirror_root.iterdir() if path.is_dir())
+        self.assertEqual(mirror_dirs, ["1.0.23"], "Offline Software Center must only mirror the approved stable manifest.")
 
         for entry in index["versions"]:
             version = entry["version"]
@@ -61,6 +70,7 @@ class SorotDistributionIntegrationTests(unittest.TestCase):
         website_manifests = {item["version"]: item["url"] for item in website_product["manifests"]}
         indexed_versions = {item["version"] for item in index["versions"]}
         self.assertEqual(set(website_manifests), indexed_versions)
+        self.assertEqual(list(website_manifests), ["1.0.23"])
 
         for version, url in website_manifests.items():
             expected_suffix = f"/apps/sorot/releases/{version}/release.json"
@@ -137,8 +147,16 @@ class SorotDistributionIntegrationTests(unittest.TestCase):
         self.assertIn('id="terminal-install"', page)
         self.assertIn("bash /tmp/sorot-install.sh --version 1.0.23 --dry-run", page)
         self.assertIn("jangan menjalankan skrip dengan", page.lower())
-        self.assertIn('class="sorot-release-archive"', script)
-        self.assertIn("Riwayat versi sebelumnya", script)
+        self.assertNotIn('class="sorot-release-archive"', script)
+        self.assertNotIn("Riwayat versi sebelumnya", script)
+        self.assertNotIn("sorotVersionSearch", page)
+        self.assertNotIn("sorotStatusFilter", page)
+        self.assertIn("releaseIndex.versions.length !== 1", script)
+        self.assertIn("Only Sorot 1.0.23 Stable", script)
+        self.assertIn("version !== '1.0.23'", script)
+        self.assertIn("security/sorot-withdrawal.html", page)
+        self.assertIn('sorot-downloads.js?v=5" defer></script>', page)
+        self.assertIn("PEMBERITAHUAN KEAMANAN", page)
         self.assertIn('value="debian-13"', page)
         self.assertIn('— Pilih distro Linux secara manual —', page)
         self.assertIn("artifactMatchesDistro", script)
@@ -159,6 +177,8 @@ class SorotDistributionIntegrationTests(unittest.TestCase):
         # Every visible install CTA must go through the distro-aware selector.
         self.assertIn('href="#downloads">Pilih format yang sesuai dengan distro', page)
         self.assertNotIn("sorot_0.5.0_all.deb", page)
+        self.assertNotIn("0.9.0", page)
+        self.assertNotIn("0.8.0", page)
         self.assertIn('id="sorotLatestVersion"', page)
         self.assertIn('id="downloads" data-download-data="/data/distribution-index.json"', page)
         self.assertIn("BUKAN", (PUBLIC / "assets" / "images" / "sorot-preview.svg").read_text(encoding="utf-8"))
@@ -172,6 +192,10 @@ class SorotDistributionIntegrationTests(unittest.TestCase):
         self.assertIn("pacman -U", source)
         self.assertIn('"x86_64": {"x86_64", "amd64"}', source)
         self.assertIn("No .pkg.tar.zst artifact is published", source)
+        self.assertIn("Only Sorot 1.0.23 Stable is available", source)
+        self.assertIn("only Sorot 1.0.23 Stable is approved for public distribution", source)
+        self.assertNotIn("ASSUME_YES", source)
+        self.assertNotIn("--yes", source)
         if shutil.which("bash"):
             syntax = subprocess.run(["bash", "-n", str(helper)], capture_output=True, text=True, check=False)
             self.assertEqual(syntax.returncode, 0, syntax.stderr)
@@ -287,7 +311,7 @@ class SorotDistributionIntegrationTests(unittest.TestCase):
         self.assertIn("Supabase", guide)
         self.assertIn("Vercel", guide)
         self.assertIn("bash /tmp/sorot-install.sh --version 1.0.23 --dry-run", distribution)
-        self.assertIn("Do not run the installer itself with", distribution)
+        self.assertIn("Jangan jalankan skrip installer itu sendiri dengan", distribution)
 
 
 if __name__ == "__main__":

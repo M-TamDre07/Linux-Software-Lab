@@ -5,7 +5,7 @@
     "description": "LISO LAB (Linux Software Lab): katalog software desktop independen untuk Debian dan keluarga Linux.",
     "searchMode": "client-side",
     "pageSize": 12,
-    "updatedAt": "2026-11-24"
+    "updatedAt": "2026-12-23"
   },
   "software": [
     {
@@ -69,8 +69,8 @@
       "slug": "sorot",
       "name": "Sorot",
       "version": "1.0.23",
-      "summary": "Sorot 1.0.23 adalah rilis stabil teleprompter desktop Linux. Tersedia paket .deb untuk keluarga Debian/Ubuntu yang kompatibel serta Python wheel; setiap artefak memiliki checksum SHA-256.",
-      "description": "Sorot adalah teleprompter desktop native untuk Linux. Versi 1.0.23 telah disetujui sebagai rilis stabil setelah pengujian fungsional dan pemeriksaan kelayakan oleh maintainer. Paket .deb dan Python wheel diterbitkan dengan manifest serta checksum SHA-256. Paket .deb ditujukan untuk keluarga Debian/Ubuntu yang kompatibel; Python wheel memerlukan interpreter dan dependensi yang sesuai. Status stable berlaku untuk versi 1.0.23 dan tidak menyiratkan kompatibilitas universal pada semua distro atau desktop environment. Arch Linux masih menjadi target rencana tanpa artefak .pkg.tar.zst. Versi 0.9.0 tetap tersedia sebagai arsip .deb dan tidak direkomendasikan untuk instalasi baru.",
+      "summary": "Sorot 1.0.23 adalah satu-satunya versi yang tersedia untuk distribusi publik. Rilis stable ini memiliki paket .deb dan Python wheel dengan checksum SHA-256.",
+      "description": "Sorot adalah teleprompter desktop native untuk Linux. Sorot 1.0.23 merupakan satu-satunya versi yang tersedia untuk distribusi publik, setelah pengujian fungsional dan pemeriksaan kelayakan oleh maintainer. Paket .deb dan Python wheel memiliki manifest dan checksum SHA-256. Paket .deb ditujukan untuk keluarga Debian/Ubuntu yang kompatibel; Python wheel memerlukan interpreter serta dependensi yang sesuai. Versi Sorot sebelum 1.0.23 telah ditarik dari distribusi publik karena masalah keamanan serius yang ditemukan maintainer. Jangan mengunduh, memasang, menggunakan, atau membagikan ulang build lama. Arch Linux masih menjadi target rencana tanpa paket native tervalidasi.",
       "category": "Produktivitas",
       "status": "released",
       "type": "desktop",
@@ -85,7 +85,8 @@
         "Stable",
         "Debian package",
         "Python wheel",
-        "SHA-256"
+        "SHA-256",
+        "Security notice"
       ],
       "keywords": [
         "teleprompter linux",
@@ -97,15 +98,17 @@
         "paket deb",
         "python wheel",
         "stable",
-        "pembaruan"
+        "pembaruan",
+        "Sorot security notice",
+        "versi lama ditarik"
       ],
       "features": [
-        "Teleprompter desktop native untuk Linux",
-        "Sorot 1.0.23 diterbitkan sebagai rilis stabil",
+        "Sorot 1.0.23 adalah satu-satunya versi yang tersedia untuk distribusi publik",
+        "Rilis stable setelah pengujian fungsional dan pemeriksaan kelayakan maintainer",
         "Paket .deb tersedia untuk keluarga Debian/Ubuntu yang kompatibel",
         "Python wheel tersedia untuk lingkungan Python yang memenuhi dependensi",
-        "Manifest rilis dan checksum SHA-256 tersedia untuk pemeriksaan integritas",
-        "Versi 0.9.0 dipertahankan sebagai arsip dan tidak direkomendasikan untuk instalasi baru",
+        "Manifest rilis dan checksum SHA-256 tersedia untuk verifikasi integritas",
+        "Semua build sebelum 1.0.23 telah ditarik dari distribusi publik karena masalah keamanan serius",
         "Arch Linux belum memiliki paket native tervalidasi untuk Sorot 1.0.23"
       ],
       "detailUrl": "/software/sorot.html",
@@ -114,8 +117,8 @@
       "icon": "type",
       "iconImage": "/assets/images/sorot-icon.svg",
       "previewImage": "/assets/images/sorot-preview.svg",
-      "previewAlt": "Identitas visual Sorot berdasarkan ikon resmi paket 0.5.0; bukan tangkapan layar UI.",
-      "updatedAt": "2026-11-24"
+      "previewAlt": "Ikon proyek Sorot; bukan tangkapan layar antarmuka.",
+      "updatedAt": "2026-12-23"
     }
   ]
 }
