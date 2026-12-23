@@ -90,6 +90,7 @@ class WebsiteExperienceTests(unittest.TestCase):
                 self.assertTrue(page.canonicals[0].startswith("https://"))
                 self.assertEqual(page.h1_count, 1)
                 self.assertIn("/assets/css/experience.css", page.stylesheets)
+                self.assertIn('/assets/js/motion.js', source)
                 self.assertIn("main", page.ids)
                 self.assertIn("#main", page.skip_links)
                 self.assertEqual(page.inline_scripts, 0, "Scripts must be external to satisfy CSP.")
@@ -106,6 +107,15 @@ class WebsiteExperienceTests(unittest.TestCase):
         self.assertIn("prefers-reduced-motion:reduce", css)
         self.assertIn(":focus-visible", css)
         self.assertIn("minmax(0,1fr)", css)
+
+    def test_scroll_motion_is_progressive_and_respects_reduced_motion(self) -> None:
+        script = (PUBLIC / "assets" / "js" / "motion.js").read_text(encoding="utf-8")
+        css = (PUBLIC / "assets" / "css" / "experience.css").read_text(encoding="utf-8")
+        self.assertIn("IntersectionObserver", script)
+        self.assertIn("prefers-reduced-motion: reduce", script)
+        self.assertIn(".liso-motion-ready .liso-reveal", css)
+        self.assertIn("prefers-reduced-motion:reduce", css)
+        self.assertNotIn("https://", script)
 
     def test_launcher_menu_is_shared_across_primary_pages(self) -> None:
         for relative in CORE_PAGES:
