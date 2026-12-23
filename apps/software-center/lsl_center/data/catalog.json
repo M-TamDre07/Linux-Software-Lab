@@ -5,7 +5,7 @@
     "description": "LISO LAB (Linux Software Lab): katalog software desktop independen untuk Debian dan keluarga Linux.",
     "searchMode": "client-side",
     "pageSize": 12,
-    "updatedAt": "2026-11-24"
+    "updatedAt": "2026-12-23"
   },
   "software": [
     {
@@ -117,7 +117,7 @@
       "icon": "type",
       "iconImage": "/assets/images/sorot-icon.svg",
       "previewImage": "/assets/images/sorot-preview.svg",
-      "previewAlt": "Identitas visual Sorot berdasarkan ikon resmi paket 0.5.0; bukan tangkapan layar UI.",
+      "previewAlt": "Ikon proyek Sorot; bukan tangkapan layar antarmuka.",
       "updatedAt": "2026-12-23"
     }
   ]
