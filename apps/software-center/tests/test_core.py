@@ -310,8 +310,7 @@ class CatalogTests(unittest.TestCase):
                 (REPO_ROOT / "public" / "assets" / "images" / f"{app_id}-icon.svg").read_bytes(),
             )
         manifest_pairs = (
-            ("sorot", "0.5.0"),
-            ("sorot", "0.7.3"),
+            ("sorot", "1.0.23"),
             ("paketscope", "3.0.0.dev5"),
         )
         for product_id, version in manifest_pairs:
@@ -353,7 +352,7 @@ class CatalogTests(unittest.TestCase):
 
             pointer = json.loads((cache / "active.json").read_text(encoding="utf-8"))
             snapshot_dir = cache / "snapshots" / pointer["snapshot"]
-            manifest_path = snapshot_dir / "manifests" / "sorot" / "0.5.0" / "release.json"
+            manifest_path = snapshot_dir / "manifests" / "sorot" / "1.0.23" / "release.json"
             self.assertEqual(refreshed.data_source, "cache")
             self.assertEqual(len(refreshed.applications), 2)
             self.assertTrue((snapshot_dir / "catalog.json").is_file())
@@ -367,7 +366,7 @@ class CatalogTests(unittest.TestCase):
                 hashlib.sha256((snapshot_dir / "distribution-index.json").read_bytes()).hexdigest(),
                 pointer["index_sha256"],
             )
-            manifest_key = "sorot/0.5.0"
+            manifest_key = "sorot/1.0.23"
             self.assertEqual(
                 hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
                 pointer["manifest_sha256s"][manifest_key],
@@ -432,7 +431,7 @@ class CatalogTests(unittest.TestCase):
                 CatalogService(cache_dir=cache).refresh()
             pointer = json.loads((cache / "active.json").read_text(encoding="utf-8"))
             snapshot_dir = cache / "snapshots" / pointer["snapshot"]
-            manifest_path = snapshot_dir / "manifests" / "sorot" / "0.5.0" / "release.json"
+            manifest_path = snapshot_dir / "manifests" / "sorot" / "1.0.23" / "release.json"
             manifest_path.write_text("{}", encoding="utf-8")
 
             fallback = CatalogService(cache_dir=cache).load()
@@ -522,8 +521,10 @@ class SelectionTests(unittest.TestCase):
 
     def test_source_archives_are_separate_from_native_install_artifacts(self) -> None:
         archives = source_artifacts(self.sorot)
-        self.assertEqual({item.format for item in archives}, {"tar.gz", "zip"})
-        self.assertTrue(all(item.is_source_archive for item in archives))
+        self.assertEqual(
+            archives, [],
+            "Sorot 1.0.23 does not publish source archives; withdrawn builds must not be exposed.",
+        )
         self.assertIsNone(select_artifact(self.sorot, arch_profile(), install_only=True))
 
 
@@ -546,7 +547,7 @@ class InstallerIntegrityTests(unittest.TestCase):
             self.manifest_path.read_bytes(),
             self.checksums_path.read_bytes(),
         )
-        self.assertEqual(validated["version"], "0.5.0")
+        self.assertEqual(validated["version"], "1.0.23")
 
     def test_metadata_digest_tampering_is_rejected(self) -> None:
         manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
@@ -568,13 +569,13 @@ class InstallerIntegrityTests(unittest.TestCase):
 
         with self.assertRaises(InstallError):
             _validate_trusted_release_url(
-                "https://raw.githubusercontent.com:8443/M-TamDre07/Linux-Software-Lab/main/apps/sorot/releases/0.5.0/sorot_0.5.0_all.deb",
+                "https://raw.githubusercontent.com:8443/M-TamDre07/Linux-Software-Lab/main/apps/sorot/releases/1.0.23/sorot_1.0.23_all.deb",
                 self.artifact,
                 self.artifact.file,
             )
         with self.assertRaises(InstallError):
             _validate_trusted_release_url(
-                "https://user@raw.githubusercontent.com/M-TamDre07/Linux-Software-Lab/main/apps/sorot/releases/0.5.0/sorot_0.5.0_all.deb",
+                "https://user@raw.githubusercontent.com/M-TamDre07/Linux-Software-Lab/main/apps/sorot/releases/1.0.23/sorot_1.0.23_all.deb",
                 self.artifact,
                 self.artifact.file,
             )
@@ -596,17 +597,17 @@ class InstallerIntegrityTests(unittest.TestCase):
     def test_removal_detection_is_conservative(self) -> None:
         self.assertTrue(_removal_detected("Remv example-pkg [1.0]"))
         self.assertTrue(_removal_detected("The following packages will be REMOVED: libx"))
-        self.assertFalse(_removal_detected("Inst sorot (0.5.0 local-deb [all])"))
+        self.assertFalse(_removal_detected("Inst sorot (1.0.23 local-deb [all])"))
 
     def test_install_requires_the_same_package_plan_that_was_shown(self) -> None:
-        package_path = Path("/tmp/sorot_0.5.0_all.deb")
+        package_path = Path("/tmp/sorot_1.0.23_all.deb")
         expected = InstallPreview(
             package_path=package_path,
             command=("/usr/bin/apt-get", "-s", "install", str(package_path)),
             output=(
                 "Reading package lists...\n"
-                "Inst sorot (0.5.0 local-deb [all])\n"
-                "Conf sorot (0.5.0 local-deb [all])"
+                "Inst sorot (1.0.23 local-deb [all])\n"
+                "Conf sorot (1.0.23 local-deb [all])"
             ),
             package_manager="apt-get",
             removal_detected=False,
@@ -616,8 +617,8 @@ class InstallerIntegrityTests(unittest.TestCase):
             output=(
                 "Reading package lists... Done\n"
                 "Building dependency tree... Done\n"
-                "Inst sorot (0.5.0 local-deb [all])\n"
-                "Conf sorot (0.5.0 local-deb [all])"
+                "Inst sorot (1.0.23 local-deb [all])\n"
+                "Conf sorot (1.0.23 local-deb [all])"
             ),
         )
         changed_plan = replace(
