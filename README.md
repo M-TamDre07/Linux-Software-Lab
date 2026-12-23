@@ -150,6 +150,14 @@ Website dirancang dan dikembangkan oleh Muhammad Andreatama. Dukungan sukarela: 
 
 LISO LAB adalah proyek software independen yang dipelihara oleh Muhammad Andreatama. Profil personal maintainer berada di [Tama Andrea](https://tamaandrea.vercel.app/), yang memuat latar pengembangan, catatan teknologi, eksperimen, dan karya terpilih. Kedua website memiliki peran berbeda: LISO LAB berfokus pada produk, katalog software, dokumentasi, dan rilis; Tama Andrea menjadi pusat profil dan proses kreatif/teknis maintainer.
 
+### Integrasi backend lintas website
+
+- Profil maintainer dan rekognisi publik berasal dari tabel `ecosystem_profile` dan `ecosystem_recognitions` di Supabase Tama Andrea.
+- Metadata aplikasi tetap bersumber dari GitHub `public/data/software.json`, lalu dicerminkan oleh workflow tepercaya ke `public.software_catalog` pada Supabase LISO LAB.
+- API server-side Tama Andrea (`/api/ecosystem`) mengambil hanya katalog LISO yang berstatus `published`, menggunakan publishable key dengan kebijakan RLS baca-saja.
+- Bila Supabase LISO tidak tersedia, endpoint menggunakan fallback ke JSON katalog publik LISO.
+- Homepage LISO mengambil profil maintainer dari API Tama. CORS hanya mengizinkan origin production LISO LAB.
+- Integrasi ini bersifat federated read-only: tidak ada pertukaran secret/service-role key, penulisan silang database, pembagian sesi admin, atau akses ke data pelanggan/pesanan.
 
 ## Kontribusi dan atribusi
 
