@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "catalog": {
+    "name": "LISO LAB",
+    "description": "LISO LAB (Linux Software Lab): katalog software desktop independen untuk Debian dan keluarga Linux.",
+    "searchMode": "client-side",
+    "pageSize": 12,
+    "updatedAt": "2026-11-24"
+  },
+  "software": [
+    {
+      "id": "paketscope",
+      "slug": "paketscope",
+      "name": "PaketScope",
+      "version": "3.0.0.dev5",
+      "summary": "Source PaketScope 3.0.0.dev5 tetap terintegrasi; unduhan pengembangan terbaru 4.0.0.dev3 tersedia di halaman detail (testing).",
+      "description": "Source PaketScope pada branch main masih 3.0.0.dev5. Halaman detail kini menyediakan unduhan pengembangan terbaru 4.0.0.dev3: paket .deb target Debian 13, arsip source, dan Git bundle. Status tetap testing, bukan stable. Laporan pengembang mencatat 375 tes lulus tiga kali berturut-turut, validasi AppStream, dan Lintian bersih di sandbox Ubuntu; instalasi bersih Debian 13 serta desktop fisik belum diverifikasi. Asisten masih berbasis aturan/kata kunci, belum memakai LLM atau antarmuka chat; kontainer belum dijalankan dan sandbox Flatpak belum dibangun.",
+      "category": "Pengelolaan aplikasi",
+      "status": "testing",
+      "type": "desktop",
+      "platforms": [
+        "Debian 13 (Trixie)"
+      ],
+      "tags": [
+        "Python",
+        "PySide6",
+        "APT / dpkg",
+        "Flatpak",
+        "AES-GCM",
+        "Local-first"
+      ],
+      "keywords": [
+        "inventaris paket",
+        "aplikasi terpasang",
+        "package manager",
+        "perangkat lunak",
+        "cadangan terenkripsi",
+        "privasi",
+        "pembaruan",
+        "pemeriksaan pembaruan",
+        "asisten lokal",
+        "autopilot",
+        "4.0.0.dev3"
+      ],
+      "features": [
+        "Inventaris aplikasi dari APT/dpkg dan Flatpak",
+        "Detail jenis paket dan deskripsi fungsi dari metadata lokal",
+        "Asal repositori APT yang diketahui dengan penjelasan batas historis",
+        "Pencarian, pengurutan, dan filter sumber dinamis",
+        "Pemasangan APT dengan simulasi dan konfirmasi",
+        "Remove/purge dibatasi untuk paket sistem kritis dan transaksi yang aman",
+        "Pemeriksaan pembaruan sesuai permintaan",
+        "Arsip pengembangan PaketScope 4.0.0.dev3 tersedia pada halaman detail; status testing",
+        "System & Code Lab read-only dan Code Inspector",
+        "Provider inventaris read-only yang dapat dikembangkan",
+        "Ekspor CSV dan cadangan terenkripsi"
+      ],
+      "detailUrl": "/software/paketscope.html",
+      "sourceUrl": "https://github.com/M-TamDre07/Linux-Software-Lab/tree/main/apps/paketscope",
+      "releaseUrl": "",
+      "icon": "package",
+      "iconImage": "/assets/images/paketscope-icon.svg",
+      "previewImage": "/assets/images/paketscope-preview.svg",
+      "previewAlt": "Ilustrasi konsep antarmuka PaketScope; bukan tangkapan layar aplikasi yang sudah dirilis.",
+      "updatedAt": "2026-11-14"
+    },
+    {
+      "id": "sorot",
+      "slug": "sorot",
+      "name": "Sorot",
+      "version": "1.0.23",
+      "summary": "Sorot 1.0.23 adalah satu-satunya versi yang tersedia untuk distribusi publik. Rilis stable ini memiliki paket .deb dan Python wheel dengan checksum SHA-256.",
+      "description": "Sorot adalah teleprompter desktop native untuk Linux. Sorot 1.0.23 merupakan satu-satunya versi yang tersedia untuk distribusi publik, setelah pengujian fungsional dan pemeriksaan kelayakan oleh maintainer. Paket .deb dan Python wheel memiliki manifest dan checksum SHA-256. Paket .deb ditujukan untuk keluarga Debian/Ubuntu yang kompatibel; Python wheel memerlukan interpreter serta dependensi yang sesuai. Versi Sorot sebelum 1.0.23 telah ditarik dari distribusi publik karena masalah keamanan serius yang ditemukan maintainer. Jangan mengunduh, memasang, menggunakan, atau membagikan ulang build lama. Arch Linux masih menjadi target rencana tanpa paket native tervalidasi.",
+      "category": "Produktivitas",
+      "status": "released",
+      "type": "desktop",
+      "platforms": [
+        "Debian / Ubuntu dan turunannya (paket .deb; periksa dependensi sebelum pemasangan)",
+        "Linux dengan lingkungan Python yang memenuhi dependensi (wheel)"
+      ],
+      "tags": [
+        "Python",
+        "PySide6",
+        "Teleprompter",
+        "Stable",
+        "Debian package",
+        "Python wheel",
+        "SHA-256",
+        "Security notice"
+      ],
+      "keywords": [
+        "teleprompter linux",
+        "sorot",
+        "naskah",
+        "presentasi",
+        "overlay teks",
+        "Sorot 1.0.23",
+        "paket deb",
+        "python wheel",
+        "stable",
+        "pembaruan",
+        "Sorot security notice",
+        "versi lama ditarik"
+      ],
+      "features": [
+        "Sorot 1.0.23 adalah satu-satunya versi yang tersedia untuk distribusi publik",
+        "Rilis stable setelah pengujian fungsional dan pemeriksaan kelayakan maintainer",
+        "Paket .deb tersedia untuk keluarga Debian/Ubuntu yang kompatibel",
+        "Python wheel tersedia untuk lingkungan Python yang memenuhi dependensi",
+        "Manifest rilis dan checksum SHA-256 tersedia untuk verifikasi integritas",
+        "Semua build sebelum 1.0.23 telah ditarik dari distribusi publik karena masalah keamanan serius",
+        "Arch Linux belum memiliki paket native tervalidasi untuk Sorot 1.0.23"
+      ],
+      "detailUrl": "/software/sorot.html",
+      "sourceUrl": "https://github.com/M-TamDre07/Linux-Software-Lab/tree/main/apps/sorot",
+      "releaseUrl": "https://github.com/M-TamDre07/Linux-Software-Lab/tree/main/apps/sorot/releases/1.0.23",
+      "icon": "type",
+      "iconImage": "/assets/images/sorot-icon.svg",
+      "previewImage": "/assets/images/sorot-preview.svg",
+      "previewAlt": "Identitas visual Sorot berdasarkan ikon resmi paket 0.5.0; bukan tangkapan layar UI.",
+      "updatedAt": "2026-12-23"
+    }
+  ]
+}
