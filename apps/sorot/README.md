@@ -13,24 +13,15 @@ The latest indexed release is **Sorot 1.0.23 (stable)**. The maintainer approved
 - [Sorot 1.0.23 QA and release sign-off](releases/1.0.23/TEST-REPORT.md)
 - [Complete version index](releases/index.json)
 
-The .deb is intended for compatible Debian/Ubuntu-family systems. The Python wheel requires a suitable interpreter and dependencies. Arch Linux remains a planned target without a published .pkg.tar.zst artifact. Version 0.9.0 is archived and not recommended for new installations; versions 0.8.0 and earlier remain testing/Beta according to their manifests.
+The .deb is intended for compatible Debian/Ubuntu-family systems. The Python wheel requires a suitable interpreter and dependencies. Arch Linux remains a planned target without a published .pkg.tar.zst artifact. All builds before 1.0.23 have been withdrawn from public distribution after the maintainer identified serious security issues. Do not download, install, run, test, or redistribute those builds.
 
 See [the release archive guide](releases/README.md) for the immutable version process. The website and terminal helper read the shared version index; the website catalogue and offline Software Center distribution index are generated from that canonical metadata.
 
 For distro selection, verified download links, and the terminal helper, see [DISTRIBUTION.md](DISTRIBUTION.md).
 
-## What Sorot provides
+## Current public distribution
 
-Based on the included 0.5.0 Beta test report and extension documentation, the archived beta includes:
-
-- Script editing, opening/saving, undo, drafts, and local snapshots.
-- A floating teleprompter overlay with playback controls, pause, speed controls, and duration-oriented playback.
-- Script markup for notes and pause cues.
-- Declarative extensions for themes, overlay presets, AI tasks, and templates.
-- Code extensions that require explicit approval and run in a separate process.
-- Optional AI and cloud-storage integrations.
-
-The separate process used for code extensions protects application stability; **it is not a security sandbox**. Approved extension code runs with the user's account permissions and may access files, networks, or subprocesses. Install extensions only from sources you trust.
+Only Sorot 1.0.23 Stable is currently offered for public distribution. Earlier builds have been withdrawn due to serious security issues identified by the maintainer. This README does not promote or document the withdrawn builds.
 
 ## Installation
 
@@ -84,3 +75,6 @@ python apps/sorot/validate_releases.py
 The repository's **Sorot source quality** workflow extracts the selected version's source ZIP into a temporary directory, applies maintained test/build overlays, runs Ruff, mypy, and pytest on Python 3.11–3.13, and performs a reproducible package build without publishing it. These CI-only maintenance overlays must not be represented as modifications to already archived package binaries.
 
 For maintainer-approved contributions and attribution expectations, see the repository-level [CONTRIBUTING.md](../../CONTRIBUTING.md). Shared extension API documentation is available in [EXTENSIONS.md](EXTENSIONS.md).
+
+
+**Security notice (23 December 2026):** all builds before 1.0.23 have been withdrawn from public distribution. Read the [public withdrawal notice](../../public/security/sorot-withdrawal.html) and the [maintainer security advisory](../../docs/SECURITY_ADVISORY_SOROT.md).
