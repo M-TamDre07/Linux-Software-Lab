@@ -522,7 +522,7 @@ class SelectionTests(unittest.TestCase):
     def test_source_archives_are_separate_from_native_install_artifacts(self) -> None:
         archives = source_artifacts(self.sorot)
         self.assertEqual(
-            archives, [],
+            archives, (),
             "Sorot 1.0.23 does not publish source archives; withdrawn builds must not be exposed.",
         )
         self.assertIsNone(select_artifact(self.sorot, arch_profile(), install_only=True))
