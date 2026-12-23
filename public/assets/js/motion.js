@@ -9,6 +9,7 @@
       '.home-copy',
       '.showcase-wrap',
       '.home-proof-grid > *',
+      '.home-section-head',
       '.section-heading',
       '.problem-card',
       '.tool-feature-card',
