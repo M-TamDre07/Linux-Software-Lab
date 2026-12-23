@@ -56,7 +56,6 @@ while (($#)); do
       DRY_RUN=1
       shift
       ;;
-    --yes)
     --help|-h)
       usage
       exit 0
