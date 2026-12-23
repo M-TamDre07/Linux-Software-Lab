@@ -1,0 +1,128 @@
+{
+  "$schema": "./distribution-index.schema.json",
+  "schema_version": 1,
+  "updated_at": "2026-12-23",
+  "detection_policy": {
+    "native_launcher": "Read /etc/os-release and detect architecture locally; never infer exact distro from browser user-agent.",
+    "browser": "Detect only broad operating-system hints; ask users to choose the target distro manually.",
+    "install_metadata": "The index references version manifests. Artifact filenames, formats, architectures, and hashes are sourced from each version manifest."
+  },
+  "distributions": [
+    {
+      "id": "debian-family",
+      "family": "debian-family",
+      "label": "Debian / Ubuntu dan turunannya",
+      "package_format": "deb",
+      "package_manager": "apt",
+      "source_formats": [
+        "tar.gz",
+        "zip"
+      ],
+      "note": "Sorot 1.0.23 (released) memiliki paket .deb. Lihat laporan versi untuk cakupan uji; ini bukan jaminan instalasi bersih pada semua turunan Debian."
+    },
+    {
+      "id": "debian-13",
+      "family": "debian-family",
+      "label": "Debian 13 (Trixie)",
+      "package_format": "deb",
+      "package_manager": "apt",
+      "source_formats": [
+        "tar.gz",
+        "zip"
+      ],
+      "note": "Target spesifik untuk paket yang mensyaratkan Debian 13. Metadata ini tidak menyatakan bahwa instalasi bersih sudah diuji pada semua perangkat."
+    },
+    {
+      "id": "arch",
+      "family": "arch-family",
+      "label": "Arch Linux",
+      "package_format": "pkg.tar.zst",
+      "package_manager": "pacman",
+      "source_formats": [
+        "tar.gz",
+        "zip"
+      ],
+      "note": "Sorot 1.0.23 belum memiliki artefak .pkg.tar.zst yang dibangun dan lolos pengujian pada Arch Linux. Metadata build eksperimental bukan paket siap pasang. Jangan tampilkan sebagai unduhan native Arch sampai paket nyata tersedia dan teruji. Target ini belum menjadi unduhan."
+    },
+    {
+      "id": "fedora",
+      "family": "fedora-family",
+      "label": "Fedora / RHEL dan turunannya",
+      "package_format": "rpm",
+      "package_manager": "dnf",
+      "source_formats": [
+        "tar.gz",
+        "zip"
+      ],
+      "note": "Belum ada paket RPM Sorot yang dipublikasikan."
+    },
+    {
+      "id": "opensuse",
+      "family": "suse-family",
+      "label": "openSUSE / SUSE",
+      "package_format": "rpm",
+      "package_manager": "zypper",
+      "source_formats": [
+        "tar.gz",
+        "zip"
+      ],
+      "note": "Belum ada paket RPM Sorot yang dipublikasikan."
+    },
+    {
+      "id": "other-linux",
+      "family": "unknown",
+      "label": "Linux lain / distro belum diketahui",
+      "package_format": null,
+      "package_manager": null,
+      "source_formats": [
+        "tar.gz",
+        "zip"
+      ],
+      "note": "Pilih distro yang sesuai; jangan memasang paket dari keluarga distro yang berbeda."
+    },
+    {
+      "id": "non-linux",
+      "family": "unknown",
+      "label": "Windows / macOS / sistem non-Linux",
+      "package_format": null,
+      "package_manager": null,
+      "source_formats": [
+        "tar.gz",
+        "zip"
+      ],
+      "note": "Sorot adalah aplikasi desktop native Linux; paket Windows dan macOS tidak dipublikasikan."
+    }
+  ],
+  "products": [
+    {
+      "id": "paketscope",
+      "manifests": [
+        {
+          "version": "3.0.0.dev5",
+          "url": "https://raw.githubusercontent.com/M-TamDre07/Linux-Software-Lab/main/apps/paketscope/releases/3.0.0.dev5/release.json"
+        },
+        {
+          "version": "4.0.0.dev3",
+          "url": "https://raw.githubusercontent.com/M-TamDre07/Linux-Software-Lab/main/apps/paketscope/releases/4.0.0.dev3/release.json"
+        }
+      ]
+    },
+    {
+      "id": "sorot",
+      "manifests": [
+        {
+          "version": "1.0.23",
+          "url": "https://raw.githubusercontent.com/M-TamDre07/Linux-Software-Lab/main/apps/sorot/releases/1.0.23/release.json"
+        }
+      ],
+      "planned_targets": [
+        {
+          "distribution_id": "arch",
+          "version": "1.0.23",
+          "status": "planned",
+          "note": "Sorot 1.0.23 belum memiliki artefak .pkg.tar.zst yang dibangun dan lolos pengujian pada Arch Linux. Metadata build eksperimental bukan paket siap pasang. Jangan tampilkan sebagai unduhan native Arch sampai paket nyata tersedia dan teruji."
+        }
+      ]
+    }
+  ]
+}
