@@ -154,11 +154,11 @@
 
   const normalizeRelease = (manifest, manifestURL, expectedProduct, expectedVersion) => {
     if (!manifest || manifest.schema_version !== 1 ||
+        expectedProduct.id !== 'sorot' || expectedVersion !== '1.0.23' ||
         String(manifest.product || '').toLowerCase() !== expectedProduct.id ||
-        manifest.version !== expectedVersion ||
-        !['stable', 'beta', 'alpha', 'development'].includes(manifest.channel) ||
-        !['released', 'testing', 'planned', 'archived'].includes(manifest.status) ||
-        !Array.isArray(manifest.artifacts)) throw new Error('Release manifest does not match the index');
+        manifest.version !== '1.0.23' ||
+        manifest.channel !== 'stable' || manifest.status !== 'released' ||
+        !Array.isArray(manifest.artifacts)) throw new Error('Only the approved Sorot 1.0.23 stable manifest is accepted');
     const directory = new URL('.', manifestURL).href;
     const artifacts = manifest.artifacts.map(item => {
       if (!item || typeof item.file !== 'string' || !filePattern.test(item.file) ||
@@ -202,8 +202,12 @@
     if (!index || index.schema_version !== 1 || !Array.isArray(index.distributions) ||
         !Array.isArray(index.products)) throw new Error('Distribution index schema mismatch');
     if (!releaseIndex || releaseIndex.schema_version !== 1 || releaseIndex.product !== 'Sorot' ||
-        !Array.isArray(releaseIndex.versions) || !Array.isArray(releaseIndex.planned_targets || [])) {
-      throw new Error('Sorot release index schema mismatch');
+        !Array.isArray(releaseIndex.versions) || releaseIndex.versions.length !== 1 ||
+        releaseIndex.versions[0]?.version !== '1.0.23' ||
+        releaseIndex.versions[0]?.channel !== 'stable' ||
+        releaseIndex.versions[0]?.status !== 'released' ||
+        !Array.isArray(releaseIndex.planned_targets || [])) {
+      throw new Error('Only Sorot 1.0.23 Stable is approved for public distribution');
     }
     const distributions = index.distributions.map(normalizeDistribution);
     const seenDistroIds = new Set();
@@ -212,7 +216,10 @@
       seenDistroIds.add(distro.id);
     }
     const product = index.products.find(item => item && item.id === 'sorot');
-    if (!product) throw new Error('Sorot is missing from the distribution index');
+    if (!product || !Array.isArray(product.manifests) || product.manifests.length !== 1 ||
+        product.manifests[0]?.version !== '1.0.23') {
+      throw new Error('Distribution index must contain only Sorot 1.0.23');
+    }
     const refs = releaseIndex.versions.map(reference => {
       if (!reference || !versionPattern.test(String(reference.version || '')) ||
           !['released', 'testing', 'archived'].includes(reference.status) ||
@@ -411,40 +418,29 @@
       if (command) command.hidden = true;
       return;
     }
-    const allReleases = registry.versions.slice().reverse();
-    const filterStatus = statusFilter?.value || 'all';
-    const term = String(versionSearch?.value || '').trim().toLocaleLowerCase('id-ID');
-    const releases = allReleases.filter(release => {
-      const searchable = (release.version + ' ' + release.channel + ' ' + release.status).toLocaleLowerCase('id-ID');
-      return (filterStatus === 'all' || release.status === filterStatus) && (!term || searchable.includes(term));
-    });
-    const latestRelease = releases.find(release => release.version === latest?.version);
-    const previousReleases = releases.filter(release => release.version !== latest?.version);
-    const expandArchive = Boolean(term || filterStatus !== 'all');
-    const latestMarkup = latestRelease ? releaseMarkup(latestRelease, distro, true) : '';
-    const archiveMarkup = previousReleases.length
-      ? '<details class="sorot-release-archive"' + (expandArchive ? ' open' : '') + '>' +
-        '<summary><span>Riwayat versi sebelumnya</span><small>' + previousReleases.length + ' versi</small></summary>' +
-        '<div class="sorot-release-archive-list">' +
-        previousReleases.map(release => releaseMarkup(release, distro, false)).join('') +
-        '</div></details>'
-      : '';
+    const approved = registry.versions.find(release =>
+      release.version === '1.0.23' && release.channel === 'stable' && release.status === 'released'
+    );
     if (releaseCount) {
-      releaseCount.textContent = releases.length
-        ? (latestRelease ? 'Versi terbaru' : 'Arsip yang cocok') + ' · ' + releases.length + ' dari ' + allReleases.length + ' versi'
-        : 'Tidak ada versi yang cocok';
+      releaseCount.textContent = approved
+        ? 'Satu-satunya versi publik yang disetujui · Sorot 1.0.23 Stable'
+        : 'Metadata versi tidak memenuhi kebijakan keamanan';
     }
-    releaseList.innerHTML = latestMarkup + archiveMarkup || 
-      '<article class="sorot-release-card"><p>Tidak ada versi yang cocok dengan filter ini. Ubah pencarian atau pilih status lain.</p></article>';
+    releaseList.innerHTML = approved
+      ? releaseMarkup(approved, distro, true)
+      : '<article class="sorot-release-card"><p>Unduhan dinonaktifkan karena indeks tidak cocok dengan kebijakan Sorot 1.0.23 Stable.</p><a href="/security/sorot-withdrawal.html">Baca pemberitahuan keamanan ↗</a></article>';
   };
 
   distroSelect.addEventListener('change', render);
-  versionSearch?.addEventListener('input', render);
-  statusFilter?.addEventListener('change', render);
   releaseList.addEventListener('click', event => {
     const link = event.target.closest('.sorot-artifact-link');
     if (!link || !registry) return;
     const version = link.dataset.version || 'tidak diketahui';
+    if (version !== '1.0.23') {
+      event.preventDefault();
+      status.textContent = 'Unduhan diblokir: hanya Sorot 1.0.23 Stable yang disetujui untuk distribusi publik.';
+      return;
+    }
     const releaseStatus = link.dataset.status || 'unknown';
     const channel = link.dataset.channel || 'unknown';
     const currentVersion = registry.versions[registry.versions.length - 1]?.version || '';
