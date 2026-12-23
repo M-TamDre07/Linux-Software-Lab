@@ -121,24 +121,51 @@ def main() -> int:
     if not RELEASES_DIR.is_dir():
         print(f"Release directory not found: {RELEASES_DIR}", file=sys.stderr)
         return 2
-    versions = sorted(
-        (path for path in RELEASES_DIR.iterdir() if path.is_dir() and VERSION_PATTERN.fullmatch(path.name)),
-        key=lambda path: path.name,
-    )
-    if not versions:
-        print("No versioned Sorot release directories found.", file=sys.stderr)
-        return 1
     try:
-        results = [validate_release(directory) for directory in versions]
-    except (OSError, ReleaseValidationError) as exc:
+        index_path = RELEASES_DIR / "index.json"
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+        if not isinstance(index, dict) or index.get("schema_version") != 1 or index.get("product") != "Sorot":
+            raise ReleaseValidationError("Invalid Sorot release index schema/product")
+
+        entries = index.get("versions")
+        if not isinstance(entries, list) or len(entries) != 1:
+            raise ReleaseValidationError("Public distribution is restricted to one approved Sorot release")
+        entry = entries[0]
+        if (
+            not isinstance(entry, dict)
+            or entry.get("version") != "1.0.23"
+            or entry.get("channel") != "stable"
+            or entry.get("status") != "released"
+        ):
+            raise ReleaseValidationError("Only Sorot 1.0.23 Stable may be listed for public distribution")
+
+        version_dirs = sorted(
+            path.name for path in RELEASES_DIR.iterdir()
+            if path.is_dir() and VERSION_PATTERN.fullmatch(path.name)
+        )
+        if version_dirs != ["1.0.23"]:
+            raise ReleaseValidationError(
+                f"Withdrawn release folders must not remain in the active tree: {version_dirs}"
+            )
+
+        result = validate_release(RELEASES_DIR / "1.0.23")
+        manifest = json.loads((RELEASES_DIR / "1.0.23" / "release.json").read_text(encoding="utf-8"))
+        manifest_formats = sorted(
+            artifact.get("format") for artifact in manifest.get("artifacts", [])
+            if isinstance(artifact, dict) and isinstance(artifact.get("format"), str)
+        )
+        index_formats = entry.get("formats")
+        if not isinstance(index_formats, list) or sorted(index_formats) != manifest_formats:
+            raise ReleaseValidationError("The public index formats must exactly match Sorot 1.0.23 artifacts")
+    except (OSError, json.JSONDecodeError, ReleaseValidationError) as exc:
         print(f"Sorot release validation failed: {exc}", file=sys.stderr)
         return 1
-    for result in results:
-        print(
-            f"Validated Sorot {result['version']}: {result['count']} artifact(s), "
-            f"channel={result['channel']}, status={result['status']}"
-        )
-    print(f"Validated {len(results)} Sorot version director(y/ies).")
+
+    print(
+        f"Validated Sorot {result['version']}: {result['count']} artifact(s), "
+        f"channel={result['channel']}, status={result['status']}"
+    )
+    print("Public release policy verified: Sorot 1.0.23 Stable only.")
     return 0
 
 
