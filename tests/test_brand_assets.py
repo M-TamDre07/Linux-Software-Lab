@@ -36,6 +36,8 @@ class BrandAssetTests(unittest.TestCase):
         catalog = (PUBLIC / "software/index.html").read_text(encoding="utf-8")
         detail = (PUBLIC / "software/paketscope.html").read_text(encoding="utf-8")
         self.assertGreaterEqual(homepage.count("/assets/images/paketscope-icon.svg"), 2)
+        self.assertIn('class="showcase-identity"', homepage)
+        self.assertIn('src="/assets/images/linux-software-lab.svg"', homepage)
         self.assertIn("/assets/images/paketscope-icon.svg", detail)
         self.assertIn("iconImage", (PUBLIC / "assets/js/site.js").read_text(encoding="utf-8"))
         self.assertIn("/assets/images/home-icon.svg", catalog)
