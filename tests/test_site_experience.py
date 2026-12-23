@@ -90,6 +90,7 @@ class WebsiteExperienceTests(unittest.TestCase):
                 self.assertTrue(page.canonicals[0].startswith("https://"))
                 self.assertEqual(page.h1_count, 1)
                 self.assertIn("/assets/css/experience.css", page.stylesheets)
+                self.assertIn('/assets/js/motion.js', source)
                 self.assertIn("main", page.ids)
                 self.assertIn("#main", page.skip_links)
                 self.assertEqual(page.inline_scripts, 0, "Scripts must be external to satisfy CSP.")
