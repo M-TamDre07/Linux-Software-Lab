@@ -12,6 +12,7 @@
 │   │   ├── css/site.css          # Komponen dasar dan layout lama yang tetap dipakai
 │   │   ├── css/experience.css    # Sistem desain responsif bersama untuk pengalaman produk
 │   │   ├── js/site.js            # Pencarian, filter, pengurutan, tema, dan navigasi
+│   │   ├── js/motion.js          # Scroll reveal progresif dengan reduced-motion fallback
 │   │   └── images/               # Ikon dan ilustrasi asli
 │   ├── data/
 │   │   ├── software.json         # Sumber data katalog
