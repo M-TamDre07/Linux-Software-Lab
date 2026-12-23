@@ -6,9 +6,8 @@ set -Eeuo pipefail
 readonly RAW_ROOT="https://raw.githubusercontent.com/M-TamDre07/Linux-Software-Lab/main/apps/sorot"
 readonly INDEX_URL="${RAW_ROOT}/releases/index.json"
 
-VERSION=""
+VERSION="1.0.23"
 ACTION="install"
-ASSUME_YES=0
 DRY_RUN=0
 
 usage() {
@@ -16,19 +15,17 @@ usage() {
 Sorot installer — Linux
 
 Usage:
-  bash install.sh [--version X.Y.Z] [--yes] [--dry-run]
+  bash install.sh [--version 1.0.23] [--dry-run]
   bash install.sh --list
   bash install.sh --detect
   bash install.sh --help
 
 Options:
-  --version X.Y.Z  Select an explicitly indexed Sorot version. Without it,
-                   choose the newest indexed version that has a package for
-                   the detected distribution.
+  --version 1.0.23 Select the only approved public stable version.
+                   No historical, beta, or development build is installable.
   --list           List published version artifacts and planned targets.
   --detect         Show the distribution family and package format expected.
   --dry-run        Download and verify a compatible package, but do not install it.
-  --yes            Skip the prompt for a beta/testing package.
   --help           Show this message.
 
 The script never substitutes a .deb package on Arch Linux. A distribution is
@@ -60,9 +57,6 @@ while (($#)); do
       shift
       ;;
     --yes)
-      ASSUME_YES=1
-      shift
-      ;;
     --help|-h)
       usage
       exit 0
@@ -73,8 +67,8 @@ while (($#)); do
   esac
 done
 
-if [[ -n "$VERSION" ]]; then
-  [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][A-Za-z0-9.-]+)?$ ]] || die "Invalid version string: $VERSION"
+if [[ "$VERSION" != "1.0.23" ]]; then
+  die "Only Sorot 1.0.23 Stable is available. Previous builds have been withdrawn for security reasons."
 fi
 
 if [[ ! -r /etc/os-release ]]; then
@@ -139,11 +133,17 @@ with open(sys.argv[1], encoding="utf-8") as stream:
     data = json.load(stream)
 if data.get("schema_version") != 1 or data.get("product") != "Sorot":
     raise SystemExit("unexpected release index schema/product")
-if not isinstance(data.get("versions"), list):
-    raise SystemExit("versions must be a list")
-for entry in data["versions"]:
-    if not isinstance(entry, dict) or not isinstance(entry.get("version"), str):
-        raise SystemExit("invalid version index entry")
+versions = data.get("versions")
+if (
+    not isinstance(versions, list)
+    or len(versions) != 1
+    or not isinstance(versions[0], dict)
+    or versions[0].get("version") != "1.0.23"
+    or versions[0].get("channel") != "stable"
+    or versions[0].get("status") != "released"
+    or set(versions[0].get("formats", [])) != {"deb", "whl"}
+):
+    raise SystemExit("only Sorot 1.0.23 Stable is approved for public distribution")
 PY
 
 if [[ "$ACTION" == "list" ]]; then
@@ -221,11 +221,10 @@ if data.get("schema_version") != 1 or data.get("product") != "Sorot":
 if data.get("version") != wanted_version:
     raise SystemExit("manifest version does not match the requested directory")
 status = data.get("status")
-if status not in {"testing", "released", "archived"}:
-    raise SystemExit("unsupported release status")
-if status == "archived":
-    print("")
-    raise SystemExit(0)
+if status != "released":
+    raise SystemExit("only published stable releases are installable")
+if data.get("channel") != "stable" or status != "released" or wanted_version != "1.0.23":
+    raise SystemExit("only Sorot 1.0.23 Stable is approved for installation")
 if not isinstance(data.get("artifacts"), list):
     raise SystemExit("manifest artifacts must be a list")
 allowed_kinds = {
@@ -296,13 +295,6 @@ fi
 note "Detected: $DISTRO_NAME ($DISTRO_FAMILY)."
 note "Selected Sorot $SELECTED_VERSION ($SELECTED_CHANNEL / $SELECTED_STATUS): $SELECTED_FILE."
 note "The SHA-256 will be checked against the version manifest before the package manager is invoked."
-
-if [[ "$SELECTED_STATUS" == "testing" && "$ASSUME_YES" -ne 1 && "$DRY_RUN" -ne 1 ]]; then
-  [[ -t 0 ]] || die "This is a beta/testing build. Run interactively to confirm, or pass --yes to explicitly accept the beta."
-  printf 'Sorot %s is a beta/testing build, not a stable release. Continue? [y/N] ' "$SELECTED_VERSION"
-  read -r answer
-  [[ "$answer" == "y" || "$answer" == "Y" ]] || die "Installation cancelled."
-fi
 
 PACKAGE_PATH="$TMP_DIR/$SELECTED_FILE"
 PACKAGE_URL="${RAW_ROOT}/releases/$SELECTED_VERSION/$SELECTED_FILE"
