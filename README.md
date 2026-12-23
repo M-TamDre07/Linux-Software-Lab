@@ -146,6 +146,10 @@ Untuk menguji pemasangan atau penghapusan paket, gunakan mesin virtual Debian 13
 
 Website dirancang dan dikembangkan oleh Muhammad Andreatama. Dukungan sukarela: https://saweria.co/tamaandrea
 
+## Profil maintainer dan ekosistem
+
+LISO LAB adalah proyek software independen yang dipelihara oleh Muhammad Andreatama. Profil personal maintainer berada di [Tama Andrea](https://tamaandrea.vercel.app/), yang memuat latar pengembangan, catatan teknologi, eksperimen, dan karya terpilih. Kedua website memiliki peran berbeda: LISO LAB berfokus pada produk, katalog software, dokumentasi, dan rilis; Tama Andrea menjadi pusat profil dan proses kreatif/teknis maintainer.
+
 
 ## Kontribusi dan atribusi
 
