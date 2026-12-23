@@ -14,7 +14,6 @@
       '.tool-feature-card',
       '.tool-secondary-card',
       '.principle-card',
-      '.creator-panel',
       '.detail-layout > *',
       '.paketscope-release-card',
       '.sorot-release-card',
