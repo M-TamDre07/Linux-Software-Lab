@@ -90,7 +90,7 @@
         "tar.gz",
         "zip"
       ],
-      "note": "Linux Software Lab Center dan Sorot adalah aplikasi native Linux. Arsip source bukan installer Windows/macOS."
+      "note": "Sorot adalah aplikasi desktop native Linux; paket Windows dan macOS tidak dipublikasikan."
     }
   ],
   "products": [
@@ -120,7 +120,7 @@
           "distribution_id": "arch",
           "version": "1.0.23",
           "status": "planned",
-          "note": "Sorot 1.0.23 belum memiliki paket Arch native yang lolos build dan pengujian; jangan menawarkan unduhan paket Arch."
+          "note": "Sorot 1.0.23 belum memiliki artefak .pkg.tar.zst yang dibangun dan lolos pengujian pada Arch Linux. Metadata build eksperimental bukan paket siap pasang. Jangan tampilkan sebagai unduhan native Arch sampai paket nyata tersedia dan teruji."
         }
       ]
     }
