@@ -192,6 +192,10 @@ class SorotDistributionIntegrationTests(unittest.TestCase):
         self.assertIn("pacman -U", source)
         self.assertIn('"x86_64": {"x86_64", "amd64"}', source)
         self.assertIn("No .pkg.tar.zst artifact is published", source)
+        self.assertIn("Only Sorot 1.0.23 Stable is available", source)
+        self.assertIn("only Sorot 1.0.23 Stable is approved for public distribution", source)
+        self.assertNotIn("ASSUME_YES", source)
+        self.assertNotIn("--yes", source)
         if shutil.which("bash"):
             syntax = subprocess.run(["bash", "-n", str(helper)], capture_output=True, text=True, check=False)
             self.assertEqual(syntax.returncode, 0, syntax.stderr)
