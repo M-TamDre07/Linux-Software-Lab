@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "docs" / "schemas" / "distribution-manifest.schema.json"
 ARCHITECTURE_PATH = ROOT / "docs" / "LAUNCHER_AND_DISTRIBUTION_ARCHITECTURE.md"
 README_PATH = ROOT / "docs" / "ADDING_SOFTWARE.md"
-SOROT_MANIFEST = ROOT / "apps" / "sorot" / "releases" / "0.5.0" / "release.json"
+SOROT_MANIFEST = ROOT / "apps" / "sorot" / "releases" / "1.0.23" / "release.json"
 
 
 class DistributionArchitectureTests(unittest.TestCase):
@@ -17,10 +17,17 @@ class DistributionArchitectureTests(unittest.TestCase):
         self.artifact_rule = self.schema["$defs"]["artifact"]
         self.properties = self.artifact_rule["properties"]
 
-    def test_schema_accepts_current_sorot_archive_without_mutating_it(self):
+    def test_schema_accepts_current_sorot_stable_release_without_mutating_it(self):
         release = json.loads(SOROT_MANIFEST.read_text(encoding="utf-8"))
         self.assertEqual(release["schema_version"], 1)
         self.assertEqual(release["product"], "Sorot")
+        self.assertEqual(release["version"], "1.0.23")
+        self.assertEqual(release["channel"], "stable")
+        self.assertEqual(release["status"], "released")
+        self.assertEqual(
+            [path.name for path in (ROOT / "apps" / "sorot" / "releases").iterdir() if path.is_dir()],
+            ["1.0.23"],
+        )
         self.assertIn(release["status"], self.schema["properties"]["status"]["enum"])
         allowed_kinds = set(self.properties["kind"]["enum"])
         allowed_formats = set(self.properties["format"]["enum"])
