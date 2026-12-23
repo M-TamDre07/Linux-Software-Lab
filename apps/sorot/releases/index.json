@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "product": "Sorot",
+  "updated_at": "2026-12-23",
+  "versions": [
+    {
+      "version": "1.0.23",
+      "channel": "stable",
+      "status": "released",
+      "formats": [
+        "deb",
+        "whl"
+      ]
+    }
+  ],
+  "planned_targets": [
+    {
+      "version": "1.0.23",
+      "distribution": "Arch Linux",
+      "status": "planned",
+      "expected_format": "pkg.tar.zst",
+      "note": "Sorot 1.0.23 belum memiliki artefak .pkg.tar.zst yang dibangun dan lolos pengujian pada Arch Linux. Metadata build eksperimental bukan paket siap pasang. Jangan tampilkan sebagai unduhan native Arch sampai paket nyata tersedia dan teruji."
+    }
+  ]
+}
