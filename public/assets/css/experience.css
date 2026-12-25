@@ -773,6 +773,72 @@ button,select,input{ accent-color:var(--text); }
 @media(max-width:620px){.paketscope-terminal-guide>summary{padding-inline:13px}.paketscope-terminal-content{padding-inline:12px}}
 
 
+/* Creator ecosystem card: public profile is fetched from the Tama backend. */
+.creator-section { padding-top:clamp(64px,7vw,96px); padding-bottom:clamp(64px,7vw,96px); border-top:1px solid var(--line); }
+.creator-panel {
+  display:grid;
+  grid-template-columns:96px minmax(0,1fr) minmax(220px,.62fr);
+  align-items:center;
+  gap:clamp(20px,3vw,38px);
+  padding:clamp(22px,4vw,38px);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  background:var(--surface-2);
+  box-shadow:var(--shadow);
+}
+.creator-brand { display:grid; justify-items:center; gap:12px; align-self:start; }
+.creator-brand img { width:76px; height:76px; object-fit:contain; border-radius:18px; background:#fff; }
+.creator-brand-caption {
+  max-width:92px;
+  color:var(--muted);
+  font:9px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+  text-align:center;
+  letter-spacing:.07em;
+}
+.creator-copy h2 {
+  max-width:650px;
+  margin:10px 0 12px;
+  font-size:clamp(1.8rem,3.2vw,2.8rem);
+  line-height:1.1;
+  letter-spacing:-.06em;
+}
+.creator-copy .creator-headline { margin:0 0 10px; color:var(--accent); font-size:12px; font-weight:750; }
+.creator-copy .creator-bio { max-width:680px; margin:0; font-size:13px; line-height:1.85; }
+.creator-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:20px; }
+.creator-actions .btn { min-height:43px; padding-inline:17px; }
+.creator-sync { margin:12px 0 0; color:var(--muted); font:9px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.creator-sync[data-state="live"] { color:var(--success); }
+.creator-recognition {
+  display:flex;
+  flex-direction:column;
+  min-height:205px;
+  justify-content:center;
+  padding:22px;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:var(--surface);
+}
+.creator-recognition-label { color:var(--muted); font:9px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.1em; }
+.creator-recognition strong { display:block; margin-top:18px; font-size:18px; line-height:1.25; }
+.creator-recognition p { margin:9px 0 16px; font-size:11px; line-height:1.7; }
+.creator-recognition a { margin-top:auto; color:var(--accent); font-size:11px; font-weight:750; }
+@media(max-width:900px) {
+  .creator-panel { grid-template-columns:80px minmax(0,1fr); }
+  .creator-recognition { grid-column:2; min-height:0; }
+}
+@media(max-width:620px) {
+  .creator-panel { grid-template-columns:1fr; padding:20px; }
+  .creator-brand { grid-template-columns:64px 1fr; justify-items:start; align-items:center; }
+  .creator-brand img { width:64px; height:64px; }
+  .creator-brand-caption { max-width:none; text-align:left; }
+  .creator-recognition { grid-column:auto; padding:18px; }
+  .creator-actions .btn { flex:1 1 100%; justify-content:center; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .creator-panel { animation:creatorCardIn .7s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes creatorCardIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+}
+
 /* Restore the original LISO LAB editorial palette and layout rhythm.
    Keep its independent visual identity separate from Tama Andrea Studio. */
 :root{
