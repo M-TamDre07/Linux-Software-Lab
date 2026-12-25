@@ -248,5 +248,40 @@ class WebsiteExperienceTests(unittest.TestCase):
                 self.assertEqual(canonical_manifest.read_bytes(), bundled_manifest.read_bytes())
 
 
+    def test_editorial_brand_and_two_column_card_layout_are_restored(self) -> None:
+        experience = (PUBLIC / "assets" / "css" / "experience.css").read_text(encoding="utf-8")
+        self.assertIn("--accent:#246bfe", experience)
+        self.assertNotIn("--accent:#285fca", experience)
+        self.assertIn(".problem-grid,.principle-grid", experience)
+        self.assertIn("grid-template-columns:repeat(2,minmax(0,1fr))", experience)
+        self.assertIn("filter:blur(6px)", experience)
+        self.assertIn(".liso-motion-ready .liso-reveal.is-visible", experience)
+
+    def test_skeleton_loading_and_shared_motion_cover_all_public_pages(self) -> None:
+        pages = (
+            "index.html",
+            "launcher/index.html",
+            "security/sorot-withdrawal.html",
+            "software/index.html",
+            "software/paketscope.html",
+            "software/sorot.html",
+        )
+        for relative in pages:
+            source = (PUBLIC / relative).read_text(encoding="utf-8")
+            self.assertIn('class="site-loading-skeleton"', source, relative)
+            self.assertIn('/assets/css/site-effects.css', source, relative)
+            self.assertIn('/assets/js/site-effects.js', source, relative)
+
+        loader_css = (PUBLIC / "assets" / "css" / "site-effects.css").read_text(encoding="utf-8")
+        loader_js = (PUBLIC / "assets" / "js" / "site-effects.js").read_text(encoding="utf-8")
+        self.assertIn("@keyframes lisoSkeletonSweep", loader_css)
+        self.assertIn("prefers-reduced-motion:reduce", loader_css)
+        self.assertIn("prefers-reduced-motion: reduce", loader_js)
+        self.assertNotIn("spinner", loader_css.lower())
+        home = (PUBLIC / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<script src="/assets/js/maintainer-profile.js" defer></script>', home)
+        self.assertIn('<script src="/assets/js/motion.js" defer></script>', home)
+
+
 if __name__ == "__main__":
     unittest.main()
