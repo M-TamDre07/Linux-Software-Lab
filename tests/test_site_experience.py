@@ -256,6 +256,8 @@ class WebsiteExperienceTests(unittest.TestCase):
         self.assertIn("grid-template-columns:repeat(2,minmax(0,1fr))", experience)
         self.assertIn("filter:blur(6px)", experience)
         self.assertIn(".liso-motion-ready .liso-reveal.is-visible", experience)
+        self.assertIn(".creator-panel {", experience)
+        self.assertIn(".creator-recognition", experience)
 
     def test_skeleton_loading_and_shared_motion_cover_all_public_pages(self) -> None:
         pages = (
