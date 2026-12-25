@@ -818,3 +818,23 @@ html[data-theme=dark]{
   }
   .problem-card:nth-child(even),.principle-card:nth-child(even){margin-top:0}
 }
+
+
+/* Keep the newer maintainer label in the product preview legible without
+   carrying over the separate December accent-color refresh. */
+.showcase-topbar{gap:10px}
+.showcase-identity{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;min-width:0;color:var(--text)}
+.showcase-identity img{display:block;width:22px;height:22px;flex:0 0 auto;padding:2px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.showcase-identity>span{display:grid;line-height:1.2}
+.showcase-identity strong{font-size:8px;font-weight:850;letter-spacing:.035em}
+.showcase-identity small{margin-top:2px;color:var(--muted);font:7px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em}
+.showcase-title{min-width:0;margin-left:auto}
+.showcase-tag{flex:0 0 auto}
+@media(max-width:520px){
+ .showcase-topbar{gap:7px}
+ .showcase-identity strong{font-size:7px}
+ .showcase-identity small{display:none}
+ .showcase-identity img{width:19px;height:19px}
+ .showcase-title{margin-left:auto}
+}
+@media(max-width:380px){.showcase-identity>span{display:none}}
