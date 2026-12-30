@@ -167,4 +167,4 @@ Pencipta awal dan maintainer proyek: **Muhammad Andreatama**. Sebelum mengerjaka
 
 ## Documentation
 
-- [Pre-Vercel readiness gate](docs/PRE_VERCEL_READINESS.md) — current verified status, auth blockers, and the checks required before deployment.
+- [Vercel deployment guide](docs/VERCEL_DEPLOYMENT.md) — current deployment architecture, configuration, and release checks.
