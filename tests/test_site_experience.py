@@ -284,6 +284,47 @@ class WebsiteExperienceTests(unittest.TestCase):
         self.assertIn('<script src="/assets/js/maintainer-profile.js" defer></script>', home)
         self.assertIn('<script src="/assets/js/motion.js" defer></script>', home)
 
+    def test_admin_turnstile_idle_session_and_monitoring_contract(self) -> None:
+        admin_html = (PUBLIC / "admin" / "index.html").read_text(encoding="utf-8")
+        admin_js = (PUBLIC / "assets" / "js" / "admin.js").read_text(encoding="utf-8")
+        otp_api = (ROOT / "api" / "admin-telegram-otp.js").read_text(encoding="utf-8")
+        migration = (ROOT / "supabase" / "migrations" / "20261230_admin_session_idle_timeout.sql").read_text(encoding="utf-8")
+        wrangler = (ROOT / "monitoring" / "wrangler.toml").read_text(encoding="utf-8")
+        worker = (ROOT / "monitoring" / "worker.js").read_text(encoding="utf-8")
+
+        self.assertIn("challenges.cloudflare.com/turnstile/v0/api.js", admin_html)
+        self.assertIn('id="turnstileWidget"', admin_html)
+        self.assertIn("getTurnstileToken()", admin_js)
+        self.assertIn("otpRequest('send-otp', { turnstileToken })", admin_js)
+        self.assertIn("challenges.cloudflare.com/turnstile/v0/siteverify", otp_api)
+        self.assertIn("result.hostname !== 'linux-software-lab.vercel.app'", otp_api)
+        self.assertIn("result.action !== 'admin_login'", otp_api)
+        self.assertIn("TURNSTILE_SECRET_KEY", otp_api)
+        self.assertNotIn("TURNSTILE_SECRET_KEY", admin_js)
+
+        self.assertIn("ADD COLUMN IF NOT EXISTS last_activity_at", migration)
+        self.assertIn("interval '12 hours'", migration)
+        self.assertIn("interval '15 minutes'", migration)
+        self.assertIn("touch_lsl_admin_session", migration)
+        self.assertIn("last_activity_at > now() - interval '15 minutes'", migration)
+
+        self.assertIn('cron = ["*/5 * * * *"]', wrangler)
+        self.assertIn("TELEGRAM_BOT_TOKEN", worker)
+        self.assertIn("TELEGRAM_CHAT_ID", worker)
+        self.assertIn("Tama Andrea Studio", worker)
+        self.assertIn("linux-software-lab.vercel.app", worker)
+        self.assertIn("consecutiveFailures", worker)
+
+    def test_public_content_pages_have_well_formed_script_tags(self) -> None:
+        for relative in ("launcher/index.html", "software/index.html", "software/paketscope.html", "software/sorot.html"):
+            source = (PUBLIC / relative).read_text(encoding="utf-8")
+            tags = re.findall(r"<script\\b[^>]*>", source, re.IGNORECASE)
+            for tag in tags:
+                self.assertTrue(tag.rstrip().endswith(">"), relative)
+            self.assertNotRegex(source, r'<script[^>]+src="[^"]+"\\s*<script')
+            self.assertNotRegex(source, r'defer</script>\\s*defer</script>')
+
+
 
 if __name__ == "__main__":
     unittest.main()
