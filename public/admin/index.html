@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/assets/css/site.css">
 <link rel="stylesheet" href="/assets/css/experience.css">
 <link rel="stylesheet" href="/assets/css/admin.css">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
 <script src="/assets/js/supabase-config.js" defer></script>
 <script src="/assets/js/admin.js" defer></script>
 </head>
@@ -77,6 +78,10 @@
       </div>
       <div id="telegramOtpControls" class="admin-otp-controls" hidden>
         <p class="admin-otp-step">2. Minta kode OTP dikirim ke percakapan pribadi bot LISO LAB.</p>
+        <div class="admin-turnstile-field">
+          <p class="admin-otp-step">3. Selesaikan pemeriksaan keamanan Cloudflare.</p>
+          <div id="turnstileWidget" aria-label="Cloudflare Turnstile"></div>
+        </div>
         <button class="btn btn-primary" id="requestTelegramOtpButton" type="button">Kirim kode OTP</button>
       </div>
       <form id="telegramOtpForm" class="admin-login-form" hidden>

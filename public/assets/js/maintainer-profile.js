@@ -35,10 +35,20 @@
       text('#maintainerBio', profile.bio);
       const website = safeLink(profile.websiteUrl);
       const github = safeLink(profile.githubUrl);
+      const instagram = safeLink(profile.instagramUrl);
+      const tiktok = safeLink(profile.tiktokUrl);
+      const contactEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String(profile.contactEmail || '').trim())
+        ? String(profile.contactEmail).trim() : '';
       const websiteLink = document.querySelector('#maintainerWebsite');
       const githubLink = document.querySelector('#maintainerGithub');
+      const instagramLink = document.querySelector('#maintainerInstagram');
+      const tiktokLink = document.querySelector('#maintainerTikTok');
+      const emailLink = document.querySelector('#maintainerEmail');
       if (websiteLink && website) websiteLink.href = website;
       if (githubLink && github) githubLink.href = github;
+      if (instagramLink && instagram) instagramLink.href = instagram;
+      if (tiktokLink && tiktok) tiktokLink.href = tiktok;
+      if (emailLink && contactEmail) emailLink.href = 'mailto:' + contactEmail;
 
       const recognitions = Array.isArray(payload.recognitions) ? payload.recognitions : [];
       const featured = recognitions.find((item) => item.isFeatured) || recognitions[0];

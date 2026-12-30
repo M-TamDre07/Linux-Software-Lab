@@ -1,0 +1,10 @@
+name = "tama-liso-site-monitor"
+main = "worker.js"
+compatibility_date = "2026-12-30"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "MONITOR_STATE"
+id = "bac7defa21ae40ac866321ffc08fc323"

@@ -93,3 +93,6 @@
 .admin-telegram-link{width:max-content;max-width:100%;overflow-wrap:anywhere}
 .admin-otp-exit{margin-top:22px}
 .admin-otp-card [role=status]{min-height:1.5em}
+
+.admin-turnstile-field{margin:1rem 0;display:grid;gap:.65rem;justify-items:start}
+#turnstileWidget{min-height:65px}
