@@ -693,13 +693,12 @@
     try {
       const turnstileToken = getTurnstileToken();
       await otpRequest('send-otp', { turnstileToken });
-      resetTurnstileWidget();
       otpForm.hidden = false;
       otpCode.focus();
       otpExpiryNote.textContent = 'Kode berlaku 5 menit, maksimal 5 percobaan, dan hanya dapat digunakan satu kali.';
       setMessage('Kode OTP dikirim ke chat pribadi Telegram yang telah ditautkan.', 'success');
     } catch (error) { setMessage(error.message || 'Kode OTP tidak dapat dikirim.', 'error'); }
-    finally { button.disabled = false; }
+    finally { resetTurnstileWidget(); button.disabled = false; }
   });
 
   otpForm.addEventListener('submit', async (event) => {
