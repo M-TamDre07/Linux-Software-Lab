@@ -111,7 +111,8 @@ async function getVerifiedSession(config, userId, sessionId) {
     '/rest/v1/lsl_admin_otp_verified_sessions?select=expires_at,last_activity_at&user_id=eq.' +
       encodeURIComponent(userId) + '&auth_session_id=eq.' +
       encodeURIComponent(sessionId) + '&expires_at=gt.' +
-      encodeURIComponent(new Date().toISOString()) + '&limit=1'
+      encodeURIComponent(new Date().toISOString()) + '&last_activity_at=gt.' +
+      encodeURIComponent(new Date(Date.now() - 15 * 60 * 1000).toISOString()) + '&limit=1'
   );
   return Array.isArray(rows) && rows.length === 1 ? rows[0] : null;
 }
