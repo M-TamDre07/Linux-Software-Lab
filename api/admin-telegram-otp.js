@@ -143,7 +143,38 @@ async function beginTelegramLink(config, identity) {
   };
 }
 
-async function sendOtp(config, identity) {
+async function verifyTurnstileToken(token, req) {
+  const secret = String(process.env.TURNSTILE_SECRET_KEY || '').trim();
+  const responseToken = String(token || '').trim();
+  if (!secret) throw new Error('TURNSTILE_NOT_CONFIGURED');
+  if (!responseToken || responseToken.length > 4096) throw new Error('TURNSTILE_REQUIRED');
+
+  const form = new URLSearchParams();
+  form.set('secret', secret);
+  form.set('response', responseToken);
+  const remoteIp = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '')
+    .split(',')[0].trim();
+  if (remoteIp) form.set('remoteip', remoteIp);
+
+  const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: form,
+    cache: 'no-store',
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error('TURNSTILE_UNAVAILABLE');
+  const result = await response.json().catch(() => null);
+  if (!result || result.success !== true
+    || result.hostname !== 'linux-software-lab.vercel.app'
+    || result.action !== 'admin_login') {
+    throw new Error('TURNSTILE_INVALID');
+  }
+  return true;
+}
+
+async function sendOtp(config, identity, token, req) {
+  await verifyTurnstileToken(token, req);
   const link = await getTelegramLink(config, identity.userId);
   if (!link || !Number.isSafeInteger(Number(link.telegram_user_id)) || Number(link.telegram_user_id) <= 0) {
     throw new Error('TELEGRAM_LINK_REQUIRED');
@@ -273,6 +304,9 @@ function mapError(error) {
   if (code === 'TELEGRAM_DELIVERY_FAILED') return [503, 'Telegram tidak dapat mengirim pesan privat. Buka percakapan bot dan tekan Start, lalu coba lagi.'];
   if (code === 'LINK_RATE_LIMIT' || code === 'OTP_RATE_LIMIT') return [429, 'Batas permintaan tercapai. Coba lagi setelah beberapa menit.'];
   if (code === 'SESSION_IDLE_EXPIRED') return [401, 'Sesi admin berakhir karena batas waktu tidak aktif tercapai. Masuk kembali.'];
+  if (code === 'TURNSTILE_REQUIRED') return [403, 'Selesaikan pemeriksaan Cloudflare Turnstile terlebih dahulu.'];
+  if (code === 'TURNSTILE_INVALID') return [403, 'Pemeriksaan Cloudflare gagal atau kedaluwarsa. Coba lagi.'];
+  if (code === 'TURNSTILE_NOT_CONFIGURED' || code === 'TURNSTILE_UNAVAILABLE') return [503, 'Layanan pemeriksaan Cloudflare belum tersedia. Coba lagi nanti.'];
   if (code === 'OTP_INVALID') return [400, 'Kode OTP salah, kedaluwarsa, atau sudah digunakan.'];
   if (code.startsWith('TELEGRAM_') || code.startsWith('SUPABASE_')) return [503, 'Layanan verifikasi belum dapat dihubungi. Coba lagi nanti.'];
   return [503, 'Layanan verifikasi admin belum siap. Periksa konfigurasi server.'];
@@ -314,7 +348,7 @@ module.exports = async function handler(req, res) {
       return jsonResponse(res, 200, value);
     }
     if (action === 'send-otp') {
-      const value = await sendOtp(config, identity);
+      const value = await sendOtp(config, identity, body.turnstileToken, req);
       return jsonResponse(res, 200, value);
     }
     if (action === 'verify-otp') {
