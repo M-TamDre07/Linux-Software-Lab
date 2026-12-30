@@ -9,7 +9,7 @@ This Cloudflare Worker checks both production websites and their public data end
 - Tama public profile API: https://tamaandrea.vercel.app/api/ecosystem?view=profile
 - LISO software catalogue JSON: https://linux-software-lab.vercel.app/data/software.json
 
-The Worker performs outbound Telegram notifications only. It does not replace or modify the existing LISO Telegram webhook used for admin-account pairing and OTP.
+The Worker reports transitions to the authenticated Tama Andrea Studio API endpoint. Tama sends the message using its existing server-side Telegram bot credentials. The Worker never receives the bot token and does not replace or modify the LISO Telegram webhook used for admin-account pairing and OTP.
 
 ## Deploy
 
@@ -18,19 +18,15 @@ Run from this directory using Wrangler:
 1. Create the KV namespace:
    `npx wrangler kv namespace create MONITOR_STATE`
 2. Copy the returned namespace ID into `wrangler.toml`, replacing `REPLACE_WITH_CREATED_KV_NAMESPACE_ID`.
-3. Configure Telegram secrets without putting them in source control:
-   `npx wrangler secret put TELEGRAM_BOT_TOKEN`
-   `npx wrangler secret put TELEGRAM_CHAT_ID`
-4. Deploy:
-   `npx wrangler deploy`
-
-Use a dedicated monitoring bot where practical. The bot must be able to send a direct message to the chosen chat; open the bot and send `/start` first for a private chat. Never commit the bot token or chat ID to Git.
+3. Set the plain-text binding `MONITOR_NOTIFY_URL` to `https://tamaandrea.vercel.app/api/site-monitor-alert` in Worker metadata.
+4. Configure the `SITE_MONITOR_WEBHOOK_SECRET` Worker secret to exactly match the same secret in the Tama Andrea Studio Vercel project.
+5. Deploy the Worker. Never place the Telegram bot token or chat ID in this repository or in Worker bindings.
 
 The scheduled trigger runs every five minutes. The Worker exposes `GET /status` for the most recent health snapshot. The first scheduled run establishes a baseline; the alert is sent after two consecutive failed checks, to reduce false positives caused by brief network errors.
 
 ## Operational notes
 
 - This is scheduled monitoring, not a permanently running process. Cloudflare Cron Triggers invoke the Worker every five minutes.
-- Telegram delivery requires both secrets to be configured and the bot to be allowed to message the destination.
+- Telegram delivery requires the shared webhook secret to match and Tama's existing Telegram credentials to be configured.
 - The status endpoint is read-only and does not expose tokens or secret configuration.
 - If the monitor's KV namespace is missing, scheduled checks fail rather than silently report healthy.
