@@ -6,6 +6,8 @@
   const SESSION_MAX_AGE_SECONDS = 12 * 60 * 60;
   const SESSION_IDLE_SECONDS = 15 * 60;
   const SESSION_TOUCH_INTERVAL_MS = 60 * 1000;
+  const TURNSTILE_SITE_KEY = '0x4AAAAAAHJoic2ZIQ3XwtuQ';
+  let turnstileWidgetId = null;
   let lastUserActivityAt = Date.now();
   let lastServerTouchAt = 0;
   const $ = (selector) => document.querySelector(selector);
@@ -105,6 +107,33 @@
   const pairingLink = $('#telegramPairingLink');
   const otpExpiryNote = $('#otpExpiryNote');
 
+  const renderTurnstileWidget = () => {
+    const mount = $('#turnstileWidget');
+    if (!mount || turnstileWidgetId !== null) return;
+    if (!window.turnstile || typeof window.turnstile.render !== 'function') {
+      setMessage('Cloudflare Turnstile belum termuat. Periksa koneksi lalu muat ulang.', 'error');
+      return;
+    }
+    turnstileWidgetId = window.turnstile.render(mount, {
+      sitekey: TURNSTILE_SITE_KEY,
+      action: 'admin_login',
+      theme: 'auto',
+    });
+  };
+
+  const getTurnstileToken = () => {
+    if (!window.turnstile || turnstileWidgetId === null) {
+      throw new Error('Cloudflare Turnstile belum siap. Muat ulang halaman.');
+    }
+    const token = window.turnstile.getResponse(turnstileWidgetId);
+    if (!token) throw new Error('Selesaikan pemeriksaan Cloudflare Turnstile sebelum meminta OTP.');
+    return token;
+  };
+
+  const resetTurnstileWidget = () => {
+    if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+  };
+
   const markUserActivity = () => {
     lastUserActivityAt = Date.now();
     if (session && typeof session === 'object') {
@@ -181,8 +210,9 @@
     otpForm.hidden = true;
     pairingLink.hidden = true;
     otpMessage.textContent = linked
-      ? 'Akun Telegram telah ditautkan. Minta kode OTP, lalu masukkan enam digit yang dikirim bot ke chat pribadi.'
+      ? 'Akun Telegram telah ditautkan. Selesaikan pemeriksaan Cloudflare, minta kode OTP, lalu masukkan enam digit yang dikirim bot ke chat pribadi.'
       : 'Tautkan akun Telegram terlebih dahulu. Kode hanya dikirim ke akun yang terdaftar dan menjadi anggota grup admin.';
+    if (linked) renderTurnstileWidget();
   };
 
   const checkOtpStatus = async () => {
@@ -661,7 +691,9 @@
     const button = $('#requestTelegramOtpButton');
     button.disabled = true;
     try {
-      await otpRequest('send-otp');
+      const turnstileToken = getTurnstileToken();
+      await otpRequest('send-otp', { turnstileToken });
+      resetTurnstileWidget();
       otpForm.hidden = false;
       otpCode.focus();
       otpExpiryNote.textContent = 'Kode berlaku 5 menit, maksimal 5 percobaan, dan hanya dapat digunakan satu kali.';
