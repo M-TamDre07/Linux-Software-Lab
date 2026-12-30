@@ -94,30 +94,38 @@ async function probe(target) {
   }
 }
 
-async function sendTelegram(env, message) {
-  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
-    console.error('Telegram monitoring secrets are not configured.');
+async function sendMonitorAlert(env, target, transition) {
+  const notifyUrl = String(env.MONITOR_NOTIFY_URL || '').trim();
+  const secret = String(env.SITE_MONITOR_WEBHOOK_SECRET || '').trim();
+  if (!notifyUrl || !secret) {
+    console.error('Monitor notification relay is not configured.');
     return false;
   }
-  const response = await fetch(
-    'https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/sendMessage',
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: env.TELEGRAM_CHAT_ID,
-        text: message,
-        disable_web_page_preview: true,
-      }),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  const result = transition.result || {};
+  const response = await fetch(notifyUrl, {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Bearer ' + secret,
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
     },
-  );
-  if (!response.ok) {
-    console.error('Telegram notification could not be delivered. HTTP', response.status);
+    body: JSON.stringify({
+      event: transition.state,
+      targetId: target.id,
+      url: target.url,
+      statusCode: result.statusCode || null,
+      latencyMs: result.latencyMs || null,
+      error: result.error || '',
+      checkedAt: new Date().toISOString(),
+    }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !payload || payload.status !== 'ok' || payload.delivered !== true) {
+    console.error('Tama Telegram relay did not confirm delivery. HTTP', response.status);
     return false;
   }
-  const payload = await response.json().catch(() => null);
-  return Boolean(payload && payload.ok);
+  return true;
 }
 
 async function runChecks(env) {
@@ -171,22 +179,8 @@ async function runChecks(env) {
   await env.MONITOR_STATE.put(STATE_PREFIX + 'latest', JSON.stringify(snapshot));
 
   for (const transition of transitions) {
-    const down = transition.state === 'down';
-    const symbol = down ? '🔴' : '🟢';
-    const heading = down ? 'WEBSITE DOWN' : 'WEBSITE RECOVERED';
-    const detail = transition.result.error
-      ? transition.result.error
-      : 'HTTP ' + transition.result.statusCode + ' · ' + transition.result.latencyMs + ' ms';
-    const message = [
-      symbol + ' ' + heading,
-      transition.target.label,
-      transition.target.url,
-      detail,
-      'Checked: ' + now,
-      'Monitor: Tama Andrea Studio × LISO LAB',
-    ].join('\n');
-    await sendTelegram(env, message).catch((error) => {
-      console.error('Telegram notification failed:', error && error.message);
+    await sendMonitorAlert(env, transition.target, transition).catch((error) => {
+      console.error('Telegram monitor relay failed:', error && error.message);
       return false;
     });
   }
