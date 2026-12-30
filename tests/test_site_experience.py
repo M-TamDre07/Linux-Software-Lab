@@ -318,11 +318,11 @@ class WebsiteExperienceTests(unittest.TestCase):
     def test_public_content_pages_have_well_formed_script_tags(self) -> None:
         for relative in ("launcher/index.html", "software/index.html", "software/paketscope.html", "software/sorot.html"):
             source = (PUBLIC / relative).read_text(encoding="utf-8")
-            tags = re.findall(r"<script\\b[^>]*>", source, re.IGNORECASE)
+            tags = re.findall(r"<script\b[^>]*>", source, re.IGNORECASE)
             for tag in tags:
                 self.assertTrue(tag.rstrip().endswith(">"), relative)
-            self.assertNotRegex(source, r'<script[^>]+src="[^"]+"\\s*<script')
-            self.assertNotRegex(source, r'defer</script>\\s*defer</script>')
+            self.assertNotRegex(source, r'<script[^>]+src="[^"]+"\s*<script')
+            self.assertNotRegex(source, r'defer</script>\s*defer</script>')
 
 
 
