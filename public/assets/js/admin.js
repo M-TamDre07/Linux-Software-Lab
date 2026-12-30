@@ -3,7 +3,11 @@
 
   const config = window.LSL_SUPABASE_CONFIG;
   const SESSION_KEY = 'lsl-admin-session-v2';
-  const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+  const SESSION_MAX_AGE_SECONDS = 12 * 60 * 60;
+  const SESSION_IDLE_SECONDS = 15 * 60;
+  const SESSION_TOUCH_INTERVAL_MS = 60 * 1000;
+  let lastUserActivityAt = Date.now();
+  let lastServerTouchAt = 0;
   const $ = (selector) => document.querySelector(selector);
   const loginPanel = $('#loginPanel');
   const dashboardPanel = $('#dashboardPanel');
@@ -47,7 +51,10 @@
         && typeof parsed.authenticated_at === 'number'
         && Number.isFinite(parsed.authenticated_at)
         && parsed.authenticated_at <= now
-        && now - parsed.authenticated_at < SESSION_MAX_AGE_SECONDS;
+        && now - parsed.authenticated_at < SESSION_MAX_AGE_SECONDS
+        && (!parsed.last_activity_at || (Number.isFinite(parsed.last_activity_at)
+          && parsed.last_activity_at <= now
+          && now - parsed.last_activity_at < SESSION_IDLE_SECONDS));
       if (!valid) {
         discardStoredSession();
         return null;
@@ -97,6 +104,39 @@
   const otpControls = $('#telegramOtpControls');
   const pairingLink = $('#telegramPairingLink');
   const otpExpiryNote = $('#otpExpiryNote');
+
+  const markUserActivity = () => {
+    lastUserActivityAt = Date.now();
+    if (session && typeof session === 'object') {
+      session.last_activity_at = Math.floor(lastUserActivityAt / 1000);
+      storeSession(session);
+    }
+  };
+
+  const closeForIdleTimeout = async () => {
+    const closingSession = session;
+    try {
+      if (closingSession && closingSession.access_token) {
+        await fetch('/api/admin-telegram-otp', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + closingSession.access_token,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ action: 'revoke-session' }),
+          cache: 'no-store',
+          credentials: 'omit',
+        });
+      }
+    } catch (_) {}
+    clearSession();
+    clearDashboardData();
+    otpPanel.hidden = true;
+    dashboardPanel.hidden = true;
+    loginPanel.hidden = false;
+    loginForm.reset();
+    setMessage('Sesi admin berakhir karena tidak ada aktivitas selama 15 menit. Silakan masuk kembali.', 'info');
+  };
 
   const otpRequest = async (action, payload = {}) => {
     await freshSession();
@@ -264,9 +304,12 @@
       throw error;
     }
     const now = Math.floor(Date.now() / 1000);
+    const lastActivity = Number(session.last_activity_at || session.authenticated_at);
     if (!Number.isFinite(session.authenticated_at)
       || session.authenticated_at > now
       || now - session.authenticated_at >= SESSION_MAX_AGE_SECONDS
+      || !Number.isFinite(lastActivity) || lastActivity > now
+      || now - lastActivity >= SESSION_IDLE_SECONDS
       || !Number.isFinite(session.expires_at)) {
       clearSession();
       const error = new Error('Sesi tidak valid atau batas usia sesi tercapai. Silakan masuk kembali.');
@@ -542,6 +585,7 @@
         refresh_token: result.refresh_token,
         expires_at: authenticatedAt + expiresIn,
         authenticated_at: authenticatedAt,
+        last_activity_at: authenticatedAt,
         user: { id: result.user.id, email: result.user.email || email },
       });
       await showDashboard();
@@ -701,7 +745,10 @@
           && Number.isFinite(shared.expires_at) && shared.expires_at > now
           && Number.isFinite(shared.authenticated_at)
           && shared.authenticated_at <= now
-          && now - shared.authenticated_at < SESSION_MAX_AGE_SECONDS;
+          && now - shared.authenticated_at < SESSION_MAX_AGE_SECONDS
+          && (!shared.last_activity_at || (Number.isFinite(shared.last_activity_at)
+            && shared.last_activity_at <= now
+            && now - shared.last_activity_at < SESSION_IDLE_SECONDS));
         if (sameSession) {
           // Keep token refreshes synchronized without logging out other tabs.
           session = shared;
@@ -720,6 +767,31 @@
 
   searchInput.addEventListener('input', renderCatalog);
   publishFilter.addEventListener('change', renderCatalog);
+
+  ['pointerdown', 'keydown', 'touchstart', 'click'].forEach((name) => {
+    document.addEventListener(name, markUserActivity, { passive: true });
+  });
+
+  window.setInterval(async () => {
+    if (!session || dashboardPanel.hidden || document.hidden) return;
+    const now = Date.now();
+    if (now - lastUserActivityAt >= SESSION_IDLE_SECONDS * 1000) {
+      await closeForIdleTimeout();
+      return;
+    }
+    if (now - lastUserActivityAt < 60 * 1000
+      && now - lastServerTouchAt >= SESSION_TOUCH_INTERVAL_MS) {
+      lastServerTouchAt = now;
+      try {
+        const state = await otpRequest('touch');
+        if (!state || state.verified !== true) throw new Error('SESSION_IDLE_EXPIRED');
+        session.last_activity_at = Math.floor(Date.now() / 1000);
+        storeSession(session);
+      } catch (_) {
+        await closeForIdleTimeout();
+      }
+    }
+  }, 15 * 1000);
 
   const themeButton = $('#themeToggle');
   const menuButton = $('#menuToggle');
