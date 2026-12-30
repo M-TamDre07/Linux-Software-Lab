@@ -108,7 +108,7 @@ async function getTelegramLink(config, userId) {
 async function getVerifiedSession(config, userId, sessionId) {
   const rows = await supabaseRequest(
     config,
-    '/rest/v1/lsl_admin_otp_verified_sessions?select=expires_at&user_id=eq.' +
+    '/rest/v1/lsl_admin_otp_verified_sessions?select=expires_at,last_activity_at&user_id=eq.' +
       encodeURIComponent(userId) + '&auth_session_id=eq.' +
       encodeURIComponent(sessionId) + '&expires_at=gt.' +
       encodeURIComponent(new Date().toISOString()) + '&limit=1'
@@ -210,6 +210,18 @@ async function verifyOtp(config, identity, otp) {
   return { verified: true, expiresAt: row ? row.expires_at : null };
 }
 
+async function touchVerifiedSession(config, identity) {
+  const touched = await supabaseRequest(config, '/rest/v1/rpc/touch_lsl_admin_session', {
+    method: 'POST',
+    body: {
+      p_user_id: identity.userId,
+      p_session_id: identity.sessionId,
+    },
+  });
+  if (touched !== true) throw new Error('SESSION_IDLE_EXPIRED');
+  return status(config, identity);
+}
+
 async function status(config, identity) {
   const [link, verification] = await Promise.all([
     getTelegramLink(config, identity.userId),
@@ -259,6 +271,7 @@ function mapError(error) {
   if (code === 'TELEGRAM_BOT_MISMATCH') return [503, 'Token Telegram tidak menunjuk ke bot LISO LAB yang telah ditetapkan.'];
   if (code === 'TELEGRAM_DELIVERY_FAILED') return [503, 'Telegram tidak dapat mengirim pesan privat. Buka percakapan bot dan tekan Start, lalu coba lagi.'];
   if (code === 'LINK_RATE_LIMIT' || code === 'OTP_RATE_LIMIT') return [429, 'Batas permintaan tercapai. Coba lagi setelah beberapa menit.'];
+  if (code === 'SESSION_IDLE_EXPIRED') return [401, 'Sesi admin berakhir karena batas waktu tidak aktif tercapai. Masuk kembali.'];
   if (code === 'OTP_INVALID') return [400, 'Kode OTP salah, kedaluwarsa, atau sudah digunakan.'];
   if (code.startsWith('TELEGRAM_') || code.startsWith('SUPABASE_')) return [503, 'Layanan verifikasi belum dapat dihubungi. Coba lagi nanti.'];
   return [503, 'Layanan verifikasi admin belum siap. Periksa konfigurasi server.'];
@@ -289,6 +302,10 @@ module.exports = async function handler(req, res) {
 
     if (action === 'status') {
       const value = await status(config, identity);
+      return jsonResponse(res, 200, value);
+    }
+    if (action === 'touch') {
+      const value = await touchVerifiedSession(config, identity);
       return jsonResponse(res, 200, value);
     }
     if (action === 'start-link') {
