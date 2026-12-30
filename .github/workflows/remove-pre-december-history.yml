@@ -1,0 +1,55 @@
+name: Remove pre-December Git history
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: purge-history-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  purge-old-history:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out all branches and tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+      - name: Install git-filter-repo
+        run: |
+          pipx install git-filter-repo
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Remove commits with author or committer dates before 2026-12-01 UTC
+        run: |
+          git filter-repo --force --commit-callback '
+          cutoff = 1796083200
+          author_ts = int(commit.author_date.split(b" ", 1)[0])
+          committer_ts = int(commit.committer_date.split(b" ", 1)[0])
+          if author_ts < cutoff or committer_ts < cutoff:
+              commit.skip()
+          '
+      - name: Remove tags still pointing to pre-cutoff commits
+        run: |
+          for tag in $(git tag --list); do
+            target="$(git rev-list -n 1 "$tag" 2>/dev/null || true)"
+            if [ -z "$target" ]; then
+              git tag -d "$tag" || true
+              continue
+            fi
+            stamp="$(git show -s --format=%ct "$target")"
+            if [ "$stamp" -lt 1796083200 ]; then
+              git tag -d "$tag"
+            fi
+          done
+      - name: Force-push rewritten branch and tag refs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force --prune origin '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
