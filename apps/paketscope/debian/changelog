@@ -1,0 +1,33 @@
+paketscope (3.0.0~dev5-1) unstable; urgency=medium
+
+  * Add AppStream metadata (io.github.mtamdre07.paketscope) with the developer
+    profile, GPL-3.0-or-later license, homepage, and bug tracker.
+  * Add Homepage and Vcs fields to the package control file.
+  * Expose the parsed Flatpak branch in application details.
+  * Use a PEP 440 upstream version (3.0.0.dev5) so pip and wheel builds work.
+
+ -- Muhammad Andreatama <222196793+M-TamDre07@users.noreply.github.com>  Sun, 01 Nov 2026 10:00:00 +0700
+
+paketscope (3.0.0~dev4) unstable; urgency=medium
+
+  * Show source-attributed application descriptions, package type, and provenance notes.
+  * Add explicit read-only inventory-provider extensions and dynamic source filtering.
+  * Guard remove/purge transactions against critical packages, collateral removals, and changed plans.
+  * Add regression tests and document compatibility and provenance limitations.
+
+ -- PaketScope Maintainers <222196793+M-TamDre07@users.noreply.github.com>  Sat, 24 Oct 2026 22:35:00 +0700
+
+paketscope (3.0.0~dev3) unstable; urgency=medium
+
+  * Add bounded local system inspection and source-code review indicators.
+  * Harden credential-store exclusions and preserve explicit Polkit authorization boundaries.
+  * Expand static-analysis regression tests and document read-only inspection limits.
+
+ -- PaketScope Maintainers <222196793+M-TamDre07@users.noreply.github.com>  Sat, 24 Oct 2026 21:00:00 +0700
+
+paketscope (3.0.0~dev2) unstable; urgency=medium
+
+  * Add a Debian package build and controlled APT installation/removal helpers.
+  * Keep package operations explicit, simulated first, and authorized through polkit.
+
+ -- Muhammad Andreatama <222196793+M-TamDre07@users.noreply.github.com>  Wed, 21 Oct 2026 03:00:00 +0000
