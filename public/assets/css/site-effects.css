@@ -49,3 +49,12 @@ html:not(.site-loading) .site-loading-skeleton{opacity:0;visibility:hidden;point
  .site-loading-skeleton,.site-effects-ready .site-sweep-reveal{transition:none!important;animation:none!important;filter:none!important;translate:none!important}
  .site-skeleton-logo::after,.site-skeleton-nav::after,.site-skeleton-line::after,.site-skeleton-title::after,.site-skeleton-card::after,.site-skeleton-art i::after{animation:none!important}
 }
+
+/* Theme-aware skeleton: no pale blue flash during dark-mode loading. */
+.site-loading-skeleton{background:var(--bg);color:var(--text)}
+.site-skeleton-logo,.site-skeleton-nav,.site-skeleton-line,.site-skeleton-title,.site-skeleton-card,.site-skeleton-art{background:var(--surface-3);border-color:var(--line)}
+.site-skeleton-brand::after{background:var(--surface-3)}
+.site-skeleton-art{background:var(--surface)}
+.site-skeleton-art i{background:var(--surface-3);border-color:var(--line)}
+.site-skeleton-cards .site-skeleton-card{background:var(--surface)}
+.site-skeleton-logo::after,.site-skeleton-nav::after,.site-skeleton-line::after,.site-skeleton-title::after,.site-skeleton-card::after,.site-skeleton-art i::after{background:linear-gradient(105deg,transparent 20%,color-mix(in srgb,var(--text) 12%,transparent) 48%,transparent 76%)}

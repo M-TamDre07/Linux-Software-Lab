@@ -842,13 +842,21 @@ button,select,input{ accent-color:var(--text); }
 /* Restore the original LISO LAB editorial palette and layout rhythm.
    Keep its independent visual identity separate from Tama Andrea Studio. */
 :root{
-  --accent:#246bfe;
-  --accent-soft:#eaf1ff;
+  --accent:#A85F36;
+  --accent-2:#657D73;
+  --accent-soft:#F1E2D6;
+  --focus:0 0 0 3px rgba(168,95,54,.22);
 }
 html[data-theme=dark]{
-  --accent:#7ba7ff;
-  --accent-soft:#172a49;
+  --accent:#C17A4B;
+  --accent-2:#8BADA1;
+  --accent-soft:#332218;
+  --focus:0 0 0 2px rgba(193,122,75,.28);
 }
+::selection{background:var(--accent-soft);color:var(--text)}
+.nav-links a[aria-current],.nav-links a[aria-current]:hover{color:var(--accent)}
+.nav-links a[aria-current]::after{background:var(--accent)}
+
 /* Content areas read as alternating left/right editorial cards. */
 .problem-grid,.principle-grid{
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -904,3 +912,20 @@ html[data-theme=dark]{
  .showcase-title{margin-left:auto}
 }
 @media(max-width:380px){.showcase-identity>span{display:none}}
+
+/* Muted copper interaction system. */
+a:hover{color:var(--accent)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 18%,transparent)}
+html[data-theme=dark] .btn-primary{color:#17110e}
+.btn-primary:hover{background:color-mix(in srgb,var(--accent) 88%,#fff);border-color:var(--accent)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.brand-mark{color:var(--accent);background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
+.eyebrow,.admin-section-kicker,.developer-kicker{color:var(--accent)}
+.card-link,.footer-link,.creator-recognition a{color:var(--accent)}
+.status-badge.testing,.developer-badge{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--accent)}
+.filter-btn.is-active,.filter-btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+:focus-visible{outline:0;box-shadow:var(--focus)}
+.liso-scroll-progress{position:fixed;inset:0 auto auto 0;width:100%;height:2px;z-index:150;pointer-events:none;background:var(--accent);transform:scaleX(0);transform-origin:left center}
+.liso-tilt-target{transition:transform .24s cubic-bezier(.2,.8,.2,1),border-color .2s ease;transform-style:preserve-3d}
+.liso-tilt-target.is-tilting{transition:transform .08s linear;border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+@media(prefers-reduced-motion:reduce){.liso-tilt-target,.liso-tilt-target.is-tilting{transform:none!important;transition:none!important}}
