@@ -43,7 +43,7 @@ The admin panel may also review legacy submissions that were created before the 
 
 ## Publication boundary
 
-A submission marked approved still requires a reviewed source change, PR/CI, isolated build and install tests, checksum/provenance evidence, and catalogue synchronisation before it can appear publicly. The current admin app API deliberately does not mutate public/data/software.json, software_catalog, generated distribution indexes, or public asset storage.
+A submission marked approved still requires a reviewed source change through a GitHub pull request (PR), CI, isolated build and install tests, checksum/provenance evidence, and catalogue synchronisation before it can appear publicly. The current admin app API deliberately does not mutate public/data/software.json, software_catalog, generated distribution indexes, or public asset storage.
 
 Do not run untrusted application packages on the Vercel host. Build/test work belongs in isolated CI runners. The private quarantine bucket must never be made public.
 

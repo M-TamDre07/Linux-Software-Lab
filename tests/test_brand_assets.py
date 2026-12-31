@@ -40,7 +40,8 @@ class BrandAssetTests(unittest.TestCase):
         self.assertIn('src="/assets/images/linux-software-lab.svg"', homepage)
         self.assertIn("/assets/images/paketscope-icon.svg", detail)
         self.assertIn("iconImage", (PUBLIC / "assets/js/site.js").read_text(encoding="utf-8"))
-        self.assertIn("/assets/images/home-icon.svg", catalog)
+        self.assertNotIn("/assets/images/home-icon.svg", catalog)
+        self.assertIn('href="/" aria-label="Kembali ke halaman utama"', catalog)
         self.assertIn('href="/"', catalog)
 
     def test_sorot_brand_assets_use_the_current_product_name(self):
