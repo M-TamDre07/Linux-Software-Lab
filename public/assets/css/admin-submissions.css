@@ -1,5 +1,0 @@
-/* Moderation workspace details */
-.developer-review-card{box-shadow:none}
-.developer-review-card .developer-record{margin-top:12px}
-.developer-review-artifacts span{font-size:10px;color:var(--muted)}
-.developer-review-actions button[data-decision=approved]{border-color:var(--success);color:var(--success)}
