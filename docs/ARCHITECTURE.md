@@ -66,8 +66,6 @@ New applications start from `templates/application/` via `python scripts/scaffol
 - Only the Supabase publishable key is present in browser assets. Never place an sb_secret_ key, service-role key, .env file, or other private credential under public/.
 
 
-## Developer submissions and controlled publishing
+## Admin-only application management
 
-Developer intake uses dedicated profile, submission, release, artifact, and review-event tables. These records are private to server routes; the browser cannot write to the public catalogue.
-
-See [Developer submissions and moderation](DEVELOPER_SUBMISSIONS.md) for phase-1 behavior and remaining publication gates. Approval is not publication: canonical catalogue JSON and the Supabase mirror remain unchanged until reviewed pull-request, CI, immutable-artifact, and checksum requirements are complete.
+Application intake and review live in the authenticated /admin/ workspace. The public developer portal and separate moderation page are removed; see [Admin-only application management](ADMIN_APP_MANAGEMENT.md). New submissions stay in private quarantine and never write directly to the canonical public catalogue. Approval only prepares a submission for reviewed pull request, CI, immutable artefacts, and checksum verification.

@@ -96,6 +96,7 @@ PaketScope adalah aplikasi desktop Python/Qt di apps/paketscope/, bukan website 
 - [Panduan instalasi dan kompatibilitas](docs/INSTALLATION_AND_COMPATIBILITY.md) — alur terminal Sorot, batas dukungan distro, pemeriksaan lokal, dan integritas GitHub–Supabase–Vercel.
 - [Arsitektur App Publishing Factory](docs/APP_PUBLISHING_FACTORY.md) menjelaskan batas keamanan dan tahapan otomasi penerbitan aplikasi.
 - [Dashboard admin](docs/ADMIN_DASHBOARD.md) menjelaskan login Supabase Auth, bootstrap admin pertama melalui dashboard tepercaya, batas baca-saja, dan model izin RLS.
+- [Pengelolaan aplikasi khusus admin](docs/ADMIN_APP_MANAGEMENT.md) menjelaskan tab internal admin, Cloudflare Turnstile, Telegram OTP, karantina berkas, dan batas publikasi.
 - [Rencana integrasi sumber paket](docs/PACKAGE_SOURCE_INTEGRATION.md) menetapkan identitas paket lintas distribusi, sumber resmi, pembaruan data, dan batas keamanan sebelum ingestion otomatis diaktifkan.
 - [Arsitektur kontainer aplikasi dan integrasi lokal](docs/APP_CONTAINER_AND_INTEGRATIONS.md) menjelaskan sumber data GitHub bersama, cache offline launcher, tautan website/source, serta pemisahan katalog remote dari aksi lokal yang direview.
 - [Template aplikasi dan generator](templates/README.md) menyediakan tata letak proyek konsisten; jalankan `python scripts/scaffold_app.py --slug sample-tool --name "Sample Tool" --description "Tujuan aplikasi."` untuk membuat scaffold tanpa mengubah katalog.

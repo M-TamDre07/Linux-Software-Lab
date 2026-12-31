@@ -1,6 +1,6 @@
 # App Publishing Factory
 
-**Status:** phase-1 developer intake and moderation foundation implemented. Automated GitHub App PR creation, isolated build workers, artifact scanning/signing, and public package publishing remain future phases. This document defines their boundaries so the repository does not ship a misleading or unsafe partial feature.
+**Status:** phase-1 admin-only intake and moderation foundation implemented inside the single `/admin/` workspace. Automated GitHub App PR creation, isolated build workers, artifact scanning/signing, and public package publishing remain future phases. This document defines their boundaries so the repository does not ship a misleading or unsafe partial feature.
 
 ## Decision: a hybrid workflow
 
@@ -16,7 +16,7 @@ The repository already has:
 - `scripts/validate_app_manifest.py`, `scripts/validate_catalog.py`, and website/link/SEO regression checks;
 - GitHub Actions for website quality, Software Center quality, CodeQL, Sorot manifest/checksum validation, and Supabase catalogue synchronization;
 - immutable versioned Sorot artifacts and a canonical Sorot release index;
-- an authenticated but read-only `/admin/` dashboard.
+- an authenticated `/admin/` dashboard with catalogue overview and an internal app-management tab.
 
 The scaffold currently creates `apps/<slug>/` only. It does not create a website page, upload source archives, build packages, register launcher commands, or publish releases. The current public catalogue remains `public/data/software.json`; the admin dashboard does not mutate it.
 
@@ -38,7 +38,7 @@ Uploading a pre-built binary is a separate reviewed path; it is not proof that s
 
 ### 3. Use a trusted backend to open a GitHub PR
 
-The current dashboard is read-only. A future publishing endpoint must:
+The public catalogue browser remains read-only. The internal app-management tab already uses server-side submission endpoints; future GitHub publishing endpoints must:
 
 1. authenticate the Supabase Auth session and verify an active row in `public.lsl_admin_users`;
 2. validate all fields against strict schemas and allowlists;
@@ -116,6 +116,6 @@ The factory is ready for broad use when an authorized maintainer can create a dr
 
 ## Phase-1 implementation checkpoint (2026-12-31)
 
-The developer portal at `/developer/`, server-verified Supabase Auth API, Turnstile submission gate, private quarantine storage, dedicated submission/release/artifact/audit tables, and admin/Telegram-OTP protected moderator queue at `/admin/submissions.html` are implemented. See [DEVELOPER_SUBMISSIONS.md](DEVELOPER_SUBMISSIONS.md).
+The single `/admin/` workspace now contains application intake and moderation. The public developer portal and separate moderation page have been removed. Supabase Auth, Cloudflare Turnstile on admin login and app creation, Telegram OTP, service-role-only rate limiting, and private quarantine uploads protect the internal flow. See [ADMIN_APP_MANAGEMENT.md](ADMIN_APP_MANAGEMENT.md).
 
-A moderator approval is deliberately non-publishing. The next phase must add GitHub App pull-request creation, isolated product-specific build/test jobs, checksum/provenance evidence, and immutable release hosting before public catalogue records are created.
+An internal approval is deliberately non-publishing. The next phase must add GitHub App pull-request creation, isolated product-specific build/test jobs, checksum/provenance evidence, and immutable release hosting before public catalogue records are created.

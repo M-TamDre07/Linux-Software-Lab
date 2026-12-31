@@ -5,7 +5,7 @@
 ## Decisions
 
 1. Keep `public/data/software.json` as the canonical public catalogue source. Generated catalogue copies and Supabase are mirrors, not competing authoring surfaces.
-2. Keep the current `/admin/` dashboard read-only. A URL, signed-in session, or client-side role label must never be enough to publish or upload an artifact.
+2. Keep the public catalogue and its Supabase mirror read-only from the browser. The authenticated `/admin/` workspace may create private app-submission drafts and quarantine uploads through server-side APIs after active-admin and Telegram OTP checks. A URL, signed-in session, or client-side role label alone is never enough to authorize those actions.
 3. Reuse the existing application scaffold, manifest validator, distribution manifest schema, release-index synchronizer, catalogue validator, and Supabase synchronizer. Do not introduce a second schema or a second catalogue source.
 4. Treat application lifecycle, release channel, artifact publication, and distribution compatibility as separate facts. A stable channel does not prove that an artifact has been published or that every Linux distribution has been tested.
 5. Build and test artifacts in CI before publication. An uploaded file must not become an installable release merely because an administrator selected it.
@@ -19,7 +19,7 @@
 | Public catalogue | `public/data/software.json` and `public/data/software.schema.json` | Every generated page, launcher catalogue, and database mirror must remain consistent with this source. |
 | Distribution metadata | `docs/schemas/distribution-manifest.schema.json`, Sorot release index, `scripts/sync_distribution_index.py` | A manifest is evidence about named artifacts, not proof that those files are hosted or that the target OS has been tested. |
 | Supabase mirror | `scripts/sync_supabase_catalog.py` and `supabase/migrations/` | Continue to sync from the canonical catalogue. Do not let the public browser write the mirror directly. |
-| Admin | `public/admin/`, `docs/ADMIN_DASHBOARD.md` | Current dashboard is read-only. Upload and publication APIs are not an approved capability yet. |
+| Admin | `public/admin/`, `api/admin-apps.js`, `docs/ADMIN_DASHBOARD.md` | One internal workspace supports private intake/review; public catalogue publishing remains gated behind PR, CI and release evidence. |
 | Launcher package | `.github/workflows/software-center-package.yml` on the PR branch | Build artifacts are review candidates until tests, clean-install checks, and publication gates pass. |
 | PaketScope | `.github/workflows/paketscope-build.yml`, `apps/paketscope/debian/`, Python tests | Current Debian package version is `3.0.0~dev4`; the workflow labels tagged builds as development previews. Do not promote it to stable based on a successful build alone. |
 | Sorot | `apps/sorot/releases/`, release-index workflow, site and launcher metadata | Version/channel, lifecycle, verified download URL, checksums, and tested distro support must agree. Do not weaken validation to hide missing evidence. |
@@ -153,6 +153,6 @@ The Sorot catalogue distinguishes artifact availability from product stability:
 The versioned manifest and `apps/sorot/releases/index.json` remain the publication source of truth. `public/data/distribution-index.json`, the Software Center bundle, and Supabase catalogue mirror are generated from their canonical sources by CI. The Supabase catalogue remains read-only to anonymous browser clients under RLS. Do not edit generated mirrors by hand or use the `released` lifecycle value as a substitute for a `stable` channel.
 
 
-## Phase-1 developer intake checkpoint (2026-12-31)
+## Admin-only intake checkpoint (2026-12-31)
 
-The developer portal, private quarantine bucket, server-side submission API, and Telegram-OTP-protected moderator queue are implemented. See [DEVELOPER_SUBMISSIONS.md](DEVELOPER_SUBMISSIONS.md). Automated PR creation, isolated builds, artifact signing/scanning, and public package publishing remain future work; approval does not publish an application.
+Application intake has been consolidated into the single authenticated `/admin/` workspace. The separate public developer portal, moderator page, and legacy APIs have been removed. Cloudflare Turnstile protects login and app creation; Telegram OTP remains the second factor. Uploads stay in the private quarantine bucket. Approval does not publish: GitHub PR automation, isolated builds, signing/scanning, and public package publishing remain future work. See [ADMIN_APP_MANAGEMENT.md](ADMIN_APP_MANAGEMENT.md).

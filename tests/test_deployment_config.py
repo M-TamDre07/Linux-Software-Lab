@@ -35,6 +35,27 @@ class DeploymentConfigTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertTrue((public / relative).is_file(), f"Missing public/{relative}")
 
+    def test_private_admin_and_legacy_intake_redirects(self):
+        redirects = self.config.get("redirects", [])
+        expected = (
+            ("/developer", "/admin/"),
+            ("/developer/:path*", "/admin/"),
+            ("/admin/submissions.html", "/admin/"),
+        )
+        for source, destination in expected:
+            with self.subTest(source=source):
+                self.assertTrue(any(
+                    item.get("source") == source
+                    and item.get("destination") == destination
+                    and item.get("permanent") is True
+                    for item in redirects
+                ))
+        self.assertFalse((REPO_ROOT / "public/developer/index.html").exists())
+        self.assertFalse((REPO_ROOT / "public/admin/submissions.html").exists())
+        robots = (REPO_ROOT / "public/robots.txt").read_text(encoding="utf-8")
+        self.assertIn("Disallow: /admin/", robots)
+        self.assertIn("Disallow: /developer/", robots)
+
     def test_legacy_sorot_url_redirects_to_the_canonical_product_page(self):
         redirects = self.config.get("redirects", [])
         self.assertTrue(any(
