@@ -15,9 +15,11 @@
 <link rel="stylesheet" href="/assets/css/site.css">
 <link rel="stylesheet" href="/assets/css/experience.css">
 <link rel="stylesheet" href="/assets/css/admin.css">
+<link rel="stylesheet" href="/assets/css/admin-apps.css">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
 <script src="/assets/js/supabase-config.js" defer></script>
 <script src="/assets/js/admin.js" defer></script>
+<script src="/assets/js/admin-apps.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Lewati ke konten</a>
@@ -60,6 +62,10 @@
         <input id="adminEmail" name="email" type="email" autocomplete="username" required maxlength="254" inputmode="email">
         <label for="adminPassword">Kata sandi</label>
         <input id="adminPassword" name="password" type="password" autocomplete="current-password" required minlength="6">
+        <div class="admin-login-captcha">
+          <p class="admin-small-note">Selesaikan verifikasi Cloudflare sebelum mengirim kredensial admin.</p>
+          <div id="adminLoginTurnstile" aria-label="Cloudflare Turnstile — login admin"></div>
+        </div>
         <button class="btn btn-primary" id="loginButton" type="submit">Masuk dengan Supabase Auth</button>
       </form>
       <p class="admin-small-note">Belum terdaftar sebagai admin? Lihat panduan bootstrap akses di dokumentasi repository. Tidak ada pendaftaran admin publik.</p>
@@ -92,6 +98,12 @@
     </section>
 
     <section id="dashboardPanel" hidden aria-labelledby="dashboardTitle">
+      <div class="admin-workspace-tabs" role="tablist" aria-label="Mode kerja admin">
+        <button class="admin-workspace-tab is-active" id="adminOverviewTab" type="button" role="tab" aria-selected="true" aria-controls="adminOverviewPanel" data-admin-view="overview">Ringkasan sistem</button>
+        <button class="admin-workspace-tab" id="adminAppsTab" type="button" role="tab" aria-selected="false" aria-controls="adminAppsPanel" data-admin-view="apps">Kelola aplikasi</button>
+      </div>
+      <div id="adminOverviewPanel" class="admin-tab-panel" role="tabpanel" aria-labelledby="adminOverviewTab">
+
       <div class="admin-toolbar">
         <div>
           <div class="admin-section-kicker">ADMINISTRATOR SESSION</div>
@@ -100,7 +112,7 @@
         </div>
         <div class="admin-toolbar-actions">
           <button class="btn btn-secondary" id="refreshButton" type="button">Muat ulang data</button>
-          <a class="btn btn-secondary" href="/admin/submissions.html">Moderasi developer ↗</a><button class="btn btn-secondary" id="logoutButton" type="button">Keluar</button>
+<button class="btn btn-secondary" id="logoutButton" type="button">Keluar</button>
         </div>
       </div>
 
@@ -188,6 +200,108 @@
           <a href="https://github.com/M-TamDre07/Linux-Software-Lab/tree/main/supabase/migrations" target="_blank" rel="noopener noreferrer">Skema dan migration ↗</a>
           <a href="https://github.com/M-TamDre07/Linux-Software-Lab" target="_blank" rel="noopener noreferrer">Repository ↗</a>
         </div>
+      </section>
+      </div>
+      <section id="adminAppsPanel" class="admin-tab-panel admin-apps-panel" role="tabpanel" aria-labelledby="adminAppsTab" hidden>
+        <div class="admin-toolbar admin-apps-heading">
+          <div>
+            <div class="admin-section-kicker">INTERNAL APP MANAGEMENT</div>
+            <h2>Kelola aplikasi Linux</h2>
+            <p class="admin-muted">Penambahan aplikasi hanya tersedia setelah login admin dan verifikasi Telegram OTP. Pengajuan tidak langsung muncul di katalog publik.</p>
+          </div>
+          <div class="admin-toolbar-actions">
+            <button class="btn btn-secondary" id="adminAppQueueRefresh" type="button">Muat ulang antrean</button>
+          </div>
+        </div>
+
+        <section class="admin-table-card admin-app-composer" aria-labelledby="adminAppComposerTitle">
+          <div class="admin-table-heading">
+            <div>
+              <div class="admin-section-kicker">01 / ADD APPLICATION</div>
+              <h2 id="adminAppComposerTitle">Tambah aplikasi ke pipeline</h2>
+              <p class="admin-muted">Metadata dan artefak disimpan privat terlebih dahulu. Persetujuan internal hanya menyiapkan proses pull request dan CI.</p>
+            </div>
+          </div>
+          <div id="adminAppCreateStatus" class="admin-app-status" role="status" aria-live="polite">Formulir hanya aktif dalam sesi administrator terverifikasi.</div>
+          <form id="adminAppCreateForm" class="admin-app-form">
+            <div class="admin-app-form-grid">
+              <div class="admin-app-field"><label for="adminAppName">Nama aplikasi *</label><input id="adminAppName" maxlength="100" required></div>
+              <div class="admin-app-field"><label for="adminAppSlug">Slug katalog *</label><input id="adminAppSlug" maxlength="64" pattern="[a-z0-9]+(-[a-z0-9]+)*" required></div>
+              <div class="admin-app-field admin-app-full"><label for="adminAppTagline">Tagline *</label><input id="adminAppTagline" maxlength="220" minlength="8" required></div>
+              <div class="admin-app-field admin-app-full"><label for="adminAppSummary">Ringkasan *</label><textarea id="adminAppSummary" minlength="20" maxlength="320" required></textarea></div>
+              <div class="admin-app-field admin-app-full"><label for="adminAppDescription">Deskripsi lengkap *</label><textarea id="adminAppDescription" minlength="40" maxlength="10000" required></textarea></div>
+              <div class="admin-app-field"><label for="adminAppCategory">Kategori *</label><input id="adminAppCategory" maxlength="60" required></div>
+              <div class="admin-app-field"><label for="adminAppType">Jenis aplikasi *</label><select id="adminAppType"><option value="desktop">Desktop</option><option value="web">Web</option><option value="cli">CLI</option><option value="library">Library</option><option value="extension">Extension</option></select></div>
+              <div class="admin-app-field"><label for="adminAppLicense">Lisensi *</label><input id="adminAppLicense" maxlength="64" placeholder="MIT, GPL-3.0-only, Apache-2.0" required></div>
+              <div class="admin-app-field"><label for="adminAppSourceUrl">Repository source HTTPS *</label><input id="adminAppSourceUrl" type="url" placeholder="https://github.com/..." required></div>
+              <div class="admin-app-field admin-app-full"><label for="adminAppHomepageUrl">Website proyek (opsional)</label><input id="adminAppHomepageUrl" type="url" placeholder="https://"></div>
+            </div>
+            <div class="admin-app-field">
+              <span class="admin-app-label">Platform target *</span>
+              <div class="admin-app-platforms">
+                <label><input type="checkbox" name="adminAppPlatform" value="Debian"> Debian</label>
+                <label><input type="checkbox" name="adminAppPlatform" value="Ubuntu"> Ubuntu</label>
+                <label><input type="checkbox" name="adminAppPlatform" value="Linux Mint"> Linux Mint</label>
+                <label><input type="checkbox" name="adminAppPlatform" value="Fedora"> Fedora</label>
+                <label><input type="checkbox" name="adminAppPlatform" value="Arch Linux"> Arch</label>
+                <label><input type="checkbox" name="adminAppPlatform" value="openSUSE"> openSUSE</label>
+                <label><input type="checkbox" name="adminAppPlatform" value="Flatpak"> Flatpak</label>
+                <label><input type="checkbox" name="adminAppPlatform" value="AppImage"> AppImage</label>
+                <label><input type="checkbox" name="adminAppPlatform" value="Other Linux"> Linux lain</label>
+              </div>
+            </div>
+            <div class="admin-app-divider"></div>
+            <div class="admin-app-form-grid">
+              <div class="admin-app-field"><label for="adminAppVersion">Versi awal *</label><input id="adminAppVersion" maxlength="64" placeholder="1.0.0" required></div>
+              <div class="admin-app-field"><label for="adminAppChannel">Channel</label><select id="adminAppChannel"><option value="alpha">Alpha</option><option value="beta">Beta</option><option value="stable">Stable — tetap diverifikasi</option></select></div>
+              <div class="admin-app-field"><label for="adminAppArchitecture">Arsitektur paket</label><select id="adminAppArchitecture"><option value="all">All / noarch</option><option value="x86_64">x86_64</option><option value="aarch64">aarch64</option><option value="armv7l">armv7l</option><option value="i686">i686</option></select></div>
+              <div class="admin-app-field"><label for="adminAppSourceRevision">Source commit (opsional)</label><input id="adminAppSourceRevision" maxlength="64" placeholder="Git SHA"></div>
+              <div class="admin-app-field admin-app-full"><label for="adminAppReleaseNotes">Catatan rilis</label><textarea id="adminAppReleaseNotes" maxlength="8000"></textarea></div>
+            </div>
+            <div class="admin-app-upload">
+              <label for="adminAppFiles">Paket dan berkas pendukung *</label>
+              <input id="adminAppFiles" type="file" multiple accept=".deb,.rpm,.AppImage,.flatpak,.whl,.zip,.tar.gz,.tar.xz,.tar.zst,.png,.jpg,.jpeg,.webp,.pdf" required>
+              <small>Maksimum 50 MiB per berkas. Minimal satu paket Linux atau arsip source wajib disertakan. Berkas masuk ke bucket privat dan tidak dieksekusi di server.</small>
+            </div>
+            <label class="admin-app-terms"><input id="adminAppRights" type="checkbox" required><span>Saya memastikan metadata, lisensi, merek, dan berkas yang dimasukkan boleh digunakan untuk kurasi dan distribusi proyek.</span></label>
+            <div class="admin-app-security">
+              <span class="admin-app-label">Cloudflare Turnstile — verifikasi penambahan aplikasi</span>
+              <div id="adminAppTurnstile" aria-label="Cloudflare Turnstile — penambahan aplikasi"></div>
+            </div>
+            <div class="admin-app-actions">
+              <button class="btn btn-primary" id="adminAppCreateButton" type="submit">Simpan dan siapkan publikasi</button>
+              <button class="btn btn-secondary" id="adminAppResetButton" type="reset">Kosongkan formulir</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="admin-table-card admin-app-queue" aria-labelledby="adminAppsQueueTitle">
+          <div class="admin-table-heading">
+            <div>
+              <div class="admin-section-kicker">02 / PRIVATE APPLICATION PIPELINE</div>
+              <h2 id="adminAppsQueueTitle">Aplikasi dalam pipeline</h2>
+              <p class="admin-muted">Status approved tetap menunggu PR, CI, checksum, dan sinkronisasi katalog. Belum berarti rilis publik.</p>
+            </div>
+            <div class="admin-filter-controls">
+              <label for="adminAppStatusFilter">Status</label>
+              <select id="adminAppStatusFilter">
+                <option value="">Semua status</option>
+                <option value="draft">Draft</option>
+                <option value="submitted">Submitted</option>
+                <option value="in_review">Dalam review</option>
+                <option value="changes_requested">Perlu perubahan</option>
+                <option value="approved">Approved — menunggu CI</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+          <div id="adminAppQueueMessage" class="admin-app-status" role="status" aria-live="polite">Antrean belum dimuat.</div>
+          <div id="adminAppQueue" class="admin-app-queue-list"></div>
+        </section>
+        <section class="admin-boundary-note">
+          <h2>Batas publikasi</h2>
+          <p>Aplikasi di sini tidak otomatis masuk ke website. Persetujuan admin hanya memberi status <code>approved</code> dan menyiapkan pengajuan untuk pull request, pemeriksaan build terisolasi, validasi checksum, dan CI. Katalog publik tetap bersumber dari <code>public/data/software.json</code>.</p>
+        </section>
       </section>
     </section>
   </section>

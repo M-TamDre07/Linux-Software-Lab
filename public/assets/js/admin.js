@@ -25,6 +25,34 @@
     message.dataset.kind = kind;
   };
 
+  let loginTurnstileWidgetId = null;
+  let loginTurnstileToken = '';
+
+  const renderLoginTurnstile = () => {
+    const host = $('#adminLoginTurnstile');
+    if (!host || !window.turnstile || loginTurnstileWidgetId !== null) {
+      if (!window.turnstile) setMessage('Cloudflare Turnstile belum termuat. Muat ulang halaman admin.', 'error');
+      return;
+    }
+    loginTurnstileWidgetId = window.turnstile.render(host, {
+      sitekey: '0x4AAAAAAHJoic2ZIQ3XwtuQ',
+      action: 'admin_login',
+      callback: (token) => { loginTurnstileToken = token; },
+      'expired-callback': () => { loginTurnstileToken = ''; },
+      'error-callback': () => {
+        loginTurnstileToken = '';
+        setMessage('Cloudflare Turnstile gagal dimuat. Coba muat ulang halaman.', 'error');
+      },
+    });
+  };
+
+  const resetLoginTurnstile = () => {
+    loginTurnstileToken = '';
+    if (window.turnstile && loginTurnstileWidgetId !== null) {
+      window.turnstile.reset(loginTurnstileWidgetId);
+    }
+  };
+
   const renderTurnstile = () => {
     const host = $('#adminTurnstileWidget');
     if (!host || !window.turnstile) {
@@ -192,6 +220,7 @@
       otpPanel.hidden = true;
       loginPanel.hidden = true;
       dashboardPanel.hidden = false;
+      window.dispatchEvent(new Event('lsl-admin-authenticated'));
       await loadCatalog();
       return;
     }
@@ -553,14 +582,30 @@
       setMessage('Konfigurasi Supabase belum tersedia. Hubungi maintainer.', 'error');
       return;
     }
+    if (!loginTurnstileToken) {
+      renderLoginTurnstile();
+      setMessage('Selesaikan verifikasi Cloudflare sebelum login.', 'warning');
+      return;
+    }
     setBusy(true);
     const email = $('#adminEmail').value.trim();
     const password = $('#adminPassword').value;
+    const captcha = loginTurnstileToken;
     try {
-      const result = await request('/auth/v1/token?grant_type=password', {
+      const response = await fetch('/api/admin-login', {
         method: 'POST',
-        body: { email, password },
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ email, password, turnstileToken: captcha }),
+        cache: 'no-store',
+        credentials: 'omit',
+        redirect: 'error',
       });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(result.error || 'LOGIN_REJECTED');
+        error.status = response.status;
+        throw error;
+      }
       const expiresIn = Number(result && result.expires_in);
       if (!result || typeof result.access_token !== 'string' || !result.access_token
         || typeof result.refresh_token !== 'string' || !result.refresh_token
@@ -604,6 +649,7 @@
             : 'Akses admin gagal diverifikasi. Periksa konfigurasi Supabase Auth dan kebijakan RLS.', 'error');
       }
     } finally {
+      resetLoginTurnstile();
       setBusy(false);
     }
   });
@@ -678,6 +724,7 @@
       otpPanel.hidden = true;
       loginPanel.hidden = true;
       dashboardPanel.hidden = false;
+      window.dispatchEvent(new Event('lsl-admin-authenticated'));
       setMessage('Verifikasi Telegram berhasil. Dashboard admin telah dibuka.', 'success');
       await loadCatalog();
     } catch (error) {
@@ -717,6 +764,8 @@
       clearDashboardData();
       otpPanel.hidden = true;
       dashboardPanel.hidden = true;
+      window.dispatchEvent(new Event('lsl-admin-unauthenticated'));
+      resetLoginTurnstile();
       loginPanel.hidden = false;
       loginForm.reset();
       logoutButton.disabled = false;
@@ -750,6 +799,8 @@
     clearSession();
     clearDashboardData();
     dashboardPanel.hidden = true;
+    window.dispatchEvent(new Event('lsl-admin-unauthenticated'));
+    resetLoginTurnstile();
     loginPanel.hidden = false;
     loginForm.reset();
     setMessage('Sesi admin berubah atau telah ditutup di tab lain. Masuk kembali untuk melanjutkan.', 'info');
@@ -808,6 +859,7 @@
       }).finally(() => setBusy(false));
     } else {
       loginPanel.hidden = false;
+      renderLoginTurnstile();
       setMessage('Masuk menggunakan akun Supabase Auth yang sudah diizinkan sebagai admin.');
     }
   }
