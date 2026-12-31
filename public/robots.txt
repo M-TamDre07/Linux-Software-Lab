@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
-
+Disallow: /admin/
+Disallow: /developer/
 Sitemap: https://linux-software-lab.vercel.app/sitemap.xml

@@ -85,6 +85,21 @@
   },
   "redirects": [
     {
+      "source": "/developer",
+      "destination": "/admin/",
+      "permanent": true
+    },
+    {
+      "source": "/developer/:path*",
+      "destination": "/admin/",
+      "permanent": true
+    },
+    {
+      "source": "/admin/submissions.html",
+      "destination": "/admin/",
+      "permanent": true
+    },
+    {
       "source": "/software/prompter-overlay.html",
       "destination": "/software/sorot.html",
       "permanent": true
