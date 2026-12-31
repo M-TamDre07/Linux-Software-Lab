@@ -96,3 +96,10 @@ node --check public/assets/js/admin.js
 ```
 
 After changes to tables or policies, inspect Supabase Security Advisor and re-check RLS policies/grants. Login should be tested first with an authorized account and then with an ordinary Auth account, which must be denied admin access.
+
+
+## Developer submission moderation
+
+The private queue is available at `/admin/submissions.html`. It requires the same active admin registry record and Telegram OTP verified session as the main dashboard. All review actions pass through `/api/admin-submissions`.
+
+The queue provides short-lived signed URLs for private quarantine objects. Review decisions are audit-logged. An approved submission still awaits a reviewed GitHub change and CI; it is not a public release. See [DEVELOPER_SUBMISSIONS.md](DEVELOPER_SUBMISSIONS.md).

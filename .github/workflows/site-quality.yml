@@ -78,8 +78,14 @@ jobs:
           node --check public/assets/js/catalog-search.js
           node --check public/assets/js/site.js
           node --check public/assets/js/motion.js
+          node --check public/assets/js/site-experience.js
+          node --check public/assets/js/developer.js
+          node --check public/assets/js/admin-submissions.js
+          node --check api/_lib/developer-platform.js
+          node --check api/developer-submissions.js
+          node --check api/admin-submissions.js
       - name: Test runtime catalogue contract and smart search
-        run: node --test tests/test_catalog_contract.cjs tests/test_catalog_search.cjs
+        run: node --test tests/test_catalog_contract.cjs tests/test_catalog_search.cjs tests/test_developer_platform.cjs
       - name: Validate website JSON and Vercel configuration
         run: |
           python -m json.tool public/data/software.json > /dev/null

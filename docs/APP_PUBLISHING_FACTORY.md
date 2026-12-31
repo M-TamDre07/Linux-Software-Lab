@@ -1,6 +1,6 @@
 # App Publishing Factory
 
-**Status:** architecture and rollout plan only. The admin uploader, server-side GitHub integration, and automated package builder are not implemented yet. This document defines their boundaries so the repository does not ship a misleading or unsafe partial feature.
+**Status:** phase-1 developer intake and moderation foundation implemented. Automated GitHub App PR creation, isolated build workers, artifact scanning/signing, and public package publishing remain future phases. This document defines their boundaries so the repository does not ship a misleading or unsafe partial feature.
 
 ## Decision: a hybrid workflow
 
@@ -112,3 +112,10 @@ Each phase must be independently testable and reversible. Do not present publish
 ## Acceptance criteria
 
 The factory is ready for broad use when an authorized maintainer can create a draft in `/admin/`, receive a reviewable GitHub PR, see validation/build status, approve an immutable versioned release, and verify that the website, Supabase mirror, and launcher agree—without exposing secrets, executing unreviewed source with publishing credentials, overwriting a release, or advertising an artifact that was not actually built and tested.
+
+
+## Phase-1 implementation checkpoint (2026-12-31)
+
+The developer portal at `/developer/`, server-verified Supabase Auth API, Turnstile submission gate, private quarantine storage, dedicated submission/release/artifact/audit tables, and admin/Telegram-OTP protected moderator queue at `/admin/submissions.html` are implemented. See [DEVELOPER_SUBMISSIONS.md](DEVELOPER_SUBMISSIONS.md).
+
+A moderator approval is deliberately non-publishing. The next phase must add GitHub App pull-request creation, isolated product-specific build/test jobs, checksum/provenance evidence, and immutable release hosting before public catalogue records are created.

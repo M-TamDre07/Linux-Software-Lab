@@ -151,3 +151,8 @@ The Sorot catalogue distinguishes artifact availability from product stability:
 - Older Beta/testing releases remain visible. Downloading an archived, older, or non-stable artifact requires an explicit browser confirmation.
 
 The versioned manifest and `apps/sorot/releases/index.json` remain the publication source of truth. `public/data/distribution-index.json`, the Software Center bundle, and Supabase catalogue mirror are generated from their canonical sources by CI. The Supabase catalogue remains read-only to anonymous browser clients under RLS. Do not edit generated mirrors by hand or use the `released` lifecycle value as a substitute for a `stable` channel.
+
+
+## Phase-1 developer intake checkpoint (2026-12-31)
+
+The developer portal, private quarantine bucket, server-side submission API, and Telegram-OTP-protected moderator queue are implemented. See [DEVELOPER_SUBMISSIONS.md](DEVELOPER_SUBMISSIONS.md). Automated PR creation, isolated builds, artifact signing/scanning, and public package publishing remain future work; approval does not publish an application.

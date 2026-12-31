@@ -64,3 +64,10 @@ New applications start from `templates/application/` via `python scripts/scaffol
 - CSP allows same-origin scripts, Google Fonts files/styles, and connections only to the configured Supabase project.
 - X-Content-Type-Options, X-Frame-Options, Referrer-Policy, and Permissions-Policy are configured in vercel.json.
 - Only the Supabase publishable key is present in browser assets. Never place an sb_secret_ key, service-role key, .env file, or other private credential under public/.
+
+
+## Developer submissions and controlled publishing
+
+Developer intake uses dedicated profile, submission, release, artifact, and review-event tables. These records are private to server routes; the browser cannot write to the public catalogue.
+
+See [Developer submissions and moderation](DEVELOPER_SUBMISSIONS.md) for phase-1 behavior and remaining publication gates. Approval is not publication: canonical catalogue JSON and the Supabase mirror remain unchanged until reviewed pull-request, CI, immutable-artifact, and checksum requirements are complete.
