@@ -929,3 +929,8 @@ html[data-theme=dark] .btn-primary{color:#17110e}
 .liso-tilt-target{transition:transform .24s cubic-bezier(.2,.8,.2,1),border-color .2s ease;transform-style:preserve-3d}
 .liso-tilt-target.is-tilting{transition:transform .08s linear;border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 @media(prefers-reduced-motion:reduce){.liso-tilt-target,.liso-tilt-target.is-tilting{transform:none!important;transition:none!important}}
+
+/* Native IntersectionObserver fallback used only if the optional Motion ESM module is unavailable. */
+.liso-motion-reveal{opacity:0;transform:translateY(10px);filter:blur(3px);transition:opacity .5s ease,transform .5s ease,filter .5s ease}
+.liso-motion-reveal.is-motion-visible{opacity:1;transform:translateY(0);filter:blur(0)}
+@media(prefers-reduced-motion:reduce){.liso-motion-reveal,.liso-motion-reveal.is-motion-visible{opacity:1;transform:none;filter:none;transition:none}}

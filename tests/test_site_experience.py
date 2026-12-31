@@ -253,12 +253,13 @@ class WebsiteExperienceTests(unittest.TestCase):
 
     def test_editorial_brand_and_two_column_card_layout_are_restored(self) -> None:
         experience = (PUBLIC / "assets" / "css" / "experience.css").read_text(encoding="utf-8")
-        self.assertIn("--accent:#246bfe", experience)
+        self.assertIn("--accent:#A85F36", experience)
+        self.assertIn("--accent:#C17A4B", experience)
         self.assertNotIn("--accent:#285fca", experience)
         self.assertIn(".problem-grid,.principle-grid", experience)
         self.assertIn("grid-template-columns:repeat(2,minmax(0,1fr))", experience)
         self.assertIn("filter:blur(6px)", experience)
-        self.assertIn(".liso-motion-ready .liso-reveal.is-visible", experience)
+        self.assertIn(".liso-tilt-target", experience)
         self.assertIn(".creator-panel {", experience)
         self.assertIn(".creator-recognition", experience)
 

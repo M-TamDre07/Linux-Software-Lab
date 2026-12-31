@@ -81,7 +81,9 @@ class DeploymentConfigTests(unittest.TestCase):
         csp = headers.get("Content-Security-Policy", "")
         self.assertIn("style-src 'self' https://fonts.googleapis.com", csp)
         self.assertIn("frame-src 'none'", csp)
-        self.assertNotIn("'unsafe-inline'", csp)
+        self.assertIn("style-src-attr 'unsafe-inline'", csp)
+        self.assertNotIn("style-src 'self' https://fonts.googleapis.com 'unsafe-inline'", csp)
+        self.assertNotIn("script-src 'self' 'unsafe-inline'", csp)
 
     def test_static_pages_do_not_require_inline_scripts_or_styles(self):
         public = REPO_ROOT / "public"

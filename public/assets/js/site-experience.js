@@ -135,9 +135,30 @@
       }
     }
 
+    const revealWithObserver = (element) => {
+      if (element.dataset.lisoObserverReveal) return;
+      element.dataset.lisoObserverReveal = 'true';
+      element.classList.add('liso-motion-reveal');
+      if (!('IntersectionObserver' in window)) {
+        element.classList.add('is-motion-visible');
+        return;
+      }
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-motion-visible');
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+      observer.observe(element);
+    };
+
     const revealWithMotion = (element) => {
-      if (!motion || typeof motion.inView !== 'function' || typeof motion.animate !== 'function') return;
       if (element.dataset.lisoMotionReveal) return;
+      if (!motion || typeof motion.inView !== 'function' || typeof motion.animate !== 'function') {
+        revealWithObserver(element);
+        return;
+      }
       element.dataset.lisoMotionReveal = 'true';
       motion.inView(element, (target) => {
         motion.animate(target, {
