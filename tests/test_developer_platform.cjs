@@ -35,7 +35,7 @@ test('admin login uses server-side Turnstile validation and rate limits', () => 
   assert.match(security, /consume_lsl_rate_limit/);
   assert.match(security, /createHash\('sha256'\)/);
   assert.match(turnstile, /challenges\.cloudflare\.com\/turnstile\/v0\/siteverify/);
-  assert.match(turnstile, /result\.success !== true/);
+  assert.match(turnstile, /result\.success\s*!==\s*true/);
   assert.match(turnstile, /result\.hostname/);
   assert.match(turnstile, /result\.action/);
 });
